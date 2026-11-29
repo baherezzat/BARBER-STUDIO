@@ -227,7 +227,7 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   outline-offset: 2px;
 }
 @media (max-width: 740px) and (orientation: portrait) {
-  .booking-entry .session-photo { aspect-ratio: 12 / 7; }
+  .booking-entry .session-photo { aspect-ratio: 8 / 5; }
   .booking-entry .session-modes { grid-template-columns: 1fr; gap: .3rem; }
 }
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 950px) {
@@ -306,8 +306,25 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
+  /* Keep the salon at its previous scale and extend the narrow outer edges. */
+  .session-photo picture:has(img[src*="/salon-atelier-"]) {
+    position: absolute;
+    inset: 3.333333% 0;
+  }
+  .session-photo picture:has(img[src*="/salon-atelier-"])::before,
+  .session-photo picture:has(img[src*="/salon-atelier-"])::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 100%;
+    background: url("assets/images/hero/salon-mobile.webp") center / cover;
+    transform: scaleY(-1);
+    pointer-events: none;
+  }
+  .session-photo picture:has(img[src*="/salon-atelier-"])::before { bottom: 100%; }
+  .session-photo picture:has(img[src*="/salon-atelier-"])::after { top: 100%; }
   .session-photo img:is([src*="/wedding-prep-"], [src*="/home-haircut-"]) {
-    scale: 1.34;
+    scale: 1.250667;
     transform-origin: 50% 54%;
   }
 }
