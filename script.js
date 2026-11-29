@@ -444,7 +444,7 @@ function renderBooking() {
   if (Booking.step === 2) {
     let html = `<p style="font-size:.9rem;color:var(--gray);margin-bottom:.8rem">${t("chooseServices")}</p>`;
     const scene = bookingScenes[Booking.type];
-    if (scene) html = `<div class="booking-scene"><img alt="" width="960" height="405" sizes="(max-width: 768px) 100vw, 680px" srcset="assets/images/booking/${scene}-960.webp 960w, assets/images/booking/${scene}-3840.webp 3840w" src="assets/images/booking/${scene}-960.webp"><strong>${esc(t({salon:"typeSalon",home:"typeHome",groom:"typeGroom"}[Booking.type]))}</strong></div>` + html;
+    if (scene) html = `<div class="booking-scene"><img alt="" width="960" height="320" sizes="(max-width: 768px) 100vw, 680px" srcset="assets/images/hero/panorama/${scene}-960.webp 960w, assets/images/hero/panorama/${scene}-3840.webp 3840w" src="assets/images/hero/panorama/${scene}-960.webp"><strong>${esc(t({salon:"typeSalon",home:"typeHome",groom:"typeGroom"}[Booking.type]))}</strong></div>` + html;
     if (Booking.type === "groom") {
       html += CONFIG.groomPackages.map(p => {
         const name = LANG==="ar" ? p.nameAr : p.nameEn;
@@ -670,13 +670,10 @@ async function showBookingPhoto(mode) {
   const current = document.getElementById("bookingPhoto");
   const frame = current.closest("picture");
   const nextFrame = frame.cloneNode(true);
-  nextFrame.dataset.scene = mode;
   const next = nextFrame.querySelector("img");
-  const url = width => `assets/images/booking/${bookingScenes[mode]}-${width}.webp`;
-  nextFrame.querySelector("source").srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
-  const mobileUrl = width => `assets/images/hero/${bookingScenes[mode]}-${width}.webp`;
-  next.srcset = [960, 3840].map(width => `${mobileUrl(width)} ${width}w`).join(", ");
-  next.src = mobileUrl(960);
+  const url = width => `assets/images/hero/panorama/${bookingScenes[mode]}-${width}.webp`;
+  next.srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
+  next.src = url(960);
   try { await next.decode(); } catch { return; }
   if (request !== sceneRequest) return;
   entry.dataset.mode = mode;
