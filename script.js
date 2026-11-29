@@ -480,8 +480,10 @@ function renderBooking() {
 
   /* ---- STEP 3: date & time ---- */
   if (Booking.step === 3) {
-    body.innerHTML = `<p class="bk-label" style="margin-top:0">${t("chooseDate")}</p><div id="calWrap"></div>
-      <p class="bk-label">${t("chooseTime")}</p><div class="slots" id="slotsWrap"></div>${err}`;
+    body.innerHTML = `<div class="booking-schedule">
+      <section><p class="bk-label" style="margin-top:0">${t("chooseDate")}</p><div id="calWrap"></div></section>
+      <section><p class="bk-label">${t("chooseTime")}</p><div class="slots" id="slotsWrap"></div></section>
+    </div>${err}`;
     renderCalendar();
     renderSlots();
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
@@ -557,7 +559,7 @@ function renderCalendar() {
   const cur = new Date(Booking.calCursor.getFullYear(), Booking.calCursor.getMonth(), 1);
   const today = new Date(); today.setHours(0,0,0,0);
   const y = cur.getFullYear(), m = cur.getMonth();
-  const monthName = formatDate(new Date(y,m,1)).split("،")[1] || formatDate(new Date(y,m,1));
+  const monthName = cur.toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-GB", {month: "long", year: "numeric"});
   const dows = [t("sunday"),t("monday"),t("tuesday"),t("wednesday"),t("thursday"),t("friday"),t("saturday")];
   let html = `<div class="cal-head">
     <button data-cal-nav="-1" ${m===today.getMonth()&&y===today.getFullYear()?"disabled":""} aria-label="prev">‹</button>
