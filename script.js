@@ -664,6 +664,7 @@ function buildWaMessage() {
 /* ================= EVENT DELEGATION ================= */
 const bookingScenes = { salon: "salon-atelier", home: "home-haircut", groom: "wedding-prep" };
 
+const salonMobileSource = document.querySelector("#bookingPhoto").parentElement.querySelector("source");
 let sceneRequest = 0;
 async function showBookingPhoto(mode) {
   const entry = document.querySelector(".booking-entry");
@@ -672,6 +673,8 @@ async function showBookingPhoto(mode) {
   const current = document.getElementById("bookingPhoto");
   const frame = current.closest("picture");
   const nextFrame = frame.cloneNode(true);
+  nextFrame.querySelector("source")?.remove();
+  if (mode === "salon") nextFrame.prepend(salonMobileSource.cloneNode());
   const next = nextFrame.querySelector("img");
   const url = width => `assets/images/hero/panorama/${bookingScenes[mode]}-${width}.webp`;
   next.srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
