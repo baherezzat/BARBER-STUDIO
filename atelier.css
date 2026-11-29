@@ -282,3 +282,16 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   .booking-schedule .slot { padding: .45rem .2rem; direction: ltr; border-radius: 6px; }
   .booking-schedule button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
+
+@media (min-width: 769px) {
+  .modal-panel:has(.booking-scene) { height: min(56rem, 96dvh); max-height: 96dvh; }
+  .bk-body:has(.booking-scene) { padding-top: 0; }
+  .booking-scene { margin-block: 0 .35rem; }
+  .booking-scene img { height: clamp(64px, 15dvh, 132px); object-fit: cover; object-position: center 25%; }
+  .booking-scene strong { padding-top: .4rem; }
+  .bk-body:has(.booking-scene) .bk-svc { padding-block: .45rem; margin-bottom: .4rem; }
+  .bk-body:has(.booking-scene) .qty button { width: 32px; height: 32px; }
+}
+@media (min-width: 769px) and (max-height: 650px) {
+  .modal-panel:has(.booking-scene) :is(.modal-head, .bk-steps, .bk-foot) { padding-block: .5rem; }
+}
