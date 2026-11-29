@@ -672,7 +672,10 @@ async function showBookingPhoto(mode) {
   const current = document.getElementById("bookingPhoto");
   const frame = current.closest("picture");
   const nextFrame = frame.cloneNode(true);
-  nextFrame.querySelector("source").srcset = `assets/images/hero/${mode}-mobile.webp`;
+  const mobilePhoto = `assets/images/hero/${mode}-mobile`;
+  const source = nextFrame.querySelector("source");
+  source.sizes = mode === "salon" ? "110vw" : "140vw";
+  source.srcset = `${mobilePhoto}.webp 1440w, ${mobilePhoto}-3840.webp 3840w`;
   const next = nextFrame.querySelector("img");
   const url = width => `assets/images/hero/panorama/${bookingScenes[mode]}-${width}.webp`;
   next.srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
