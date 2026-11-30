@@ -252,39 +252,21 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   .booking-entry .session-modes { width: min(100%, 66rem); }
   .booking-entry .session-modes button { min-height: 50px; font-size: clamp(1.15rem, 1.7vw, 1.5rem); }
 }
-@media (min-width: 769px) and (orientation: landscape) and (hover: hover) and (pointer: fine) {
-  .booking-entry .session-photo {
-    width: 100%;
-    height: min(35vw, 53svh, calc((100svh - var(--header-h) - 9rem) * .84));
-  }
-  .booking-entry .session-photo picture {
-    background-image: var(--left-scene), var(--right-scene);
-    background-position: left center, right center;
-    background-repeat: no-repeat;
-    background-size: auto 100%;
-  }
-  .booking-entry .session-photo picture img {
-    width: 84%;
-    inset-inline: 8%;
-    mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
-  }
-  .session-photo picture:has(img[src*="/salon-atelier-"]) {
-    --left-scene: url("assets/images/hero/extensions/salon-atelier-left.webp");
-    --right-scene: url("assets/images/hero/extensions/salon-atelier-right.webp");
-  }
-  .session-photo picture:has(img[src*="/home-haircut-"]) {
-    --left-scene: url("assets/images/hero/extensions/home-haircut-left.webp");
-    --right-scene: url("assets/images/hero/extensions/home-haircut-right.webp");
-  }
-  .session-photo picture:has(img[src*="/wedding-prep-"]) {
-    --left-scene: url("assets/images/hero/extensions/wedding-prep-left.webp");
-    --right-scene: url("assets/images/hero/extensions/wedding-prep-right.webp");
-  }
-}
+
 
 
 .booking-entry[data-mode] .session-photo img { object-fit: cover; object-position: center; }
 .booking-entry[data-mode="groom"] .session-photo img { object-position: center 12%; }
+@media (min-width: 769px) and (orientation: landscape) {
+  .booking-entry .session-photo {
+    width: 100%;
+    height: min(37vw, 56svh, calc(100svh - var(--header-h) - 9rem));
+  }
+  .booking-entry[data-mode="salon"] .session-photo img { object-position: center 66%; }
+  .booking-entry[data-mode="home"] .session-photo img { object-position: center 32%; }
+  .booking-entry[data-mode="groom"] .session-photo img { object-position: center 36%; }
+}
+
 
 @media (min-width: 769px) {
   .modal-panel:has(.booking-schedule) { width: min(64rem, 94vw); }

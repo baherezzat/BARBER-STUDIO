@@ -676,6 +676,7 @@ async function showBookingPhoto(mode) {
   const source = nextFrame.querySelector("source");
   source.sizes = mode === "salon" ? "110vw" : "140vw";
   source.srcset = `${mobilePhoto}.webp 1440w, ${mobilePhoto}-3840.webp 3840w`;
+  nextFrame.querySelector(".desktop-scene").srcset = mobilePhoto + "-3840.webp";
   const next = nextFrame.querySelector("img");
   const url = width => `assets/images/hero/panorama/${bookingScenes[mode]}-${width}.webp`;
   next.srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
