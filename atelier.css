@@ -254,8 +254,31 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
 }
 @media (min-width: 769px) and (orientation: landscape) and (hover: hover) and (pointer: fine) {
   .booking-entry .session-photo {
-    width: 87.3%;
-    height: min(36.8296875vw, 54.999svh, calc((100svh - var(--header-h) - 9rem) * .873));
+    width: 100%;
+    height: min(35vw, 53svh, calc((100svh - var(--header-h) - 9rem) * .84));
+  }
+  .booking-entry .session-photo picture {
+    background-image: var(--left-scene), var(--right-scene);
+    background-position: left center, right center;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+  }
+  .booking-entry .session-photo picture img {
+    width: 84%;
+    inset-inline: 8%;
+    mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  }
+  .session-photo picture:has(img[src*="/salon-atelier-"]) {
+    --left-scene: url("assets/images/hero/extensions/salon-atelier-left.webp");
+    --right-scene: url("assets/images/hero/extensions/salon-atelier-right.webp");
+  }
+  .session-photo picture:has(img[src*="/home-haircut-"]) {
+    --left-scene: url("assets/images/hero/extensions/home-haircut-left.webp");
+    --right-scene: url("assets/images/hero/extensions/home-haircut-right.webp");
+  }
+  .session-photo picture:has(img[src*="/wedding-prep-"]) {
+    --left-scene: url("assets/images/hero/extensions/wedding-prep-left.webp");
+    --right-scene: url("assets/images/hero/extensions/wedding-prep-right.webp");
   }
 }
 
