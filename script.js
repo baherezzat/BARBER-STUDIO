@@ -242,7 +242,7 @@ function renderServices() {
           <span class="service-price">${money(s.price)}</span>
           <span class="service-duration">${s.duration} ${t("minAbbrev")}</span>
         </div>
-        ${s.cat === "home" ? `<button class="service-add" data-add-service="${s.id}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>` : ""}
+        ${availableForType(s, "home") ? `<button class="service-add" data-add-service="${s.id}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -362,7 +362,7 @@ function renderContact() {
 const modal = document.getElementById("bookingModal");
 
 function availableForType(service, type) {
-  return type === "home" && service.cat === "home";
+  return type === "home" && service?.home === true;
 }
 
 function chooseBookingType(type) {

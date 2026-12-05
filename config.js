@@ -48,10 +48,10 @@ const CONFIG = {
 
   /* ---------- الخدمات (تجريبية — عدّل بحرية) ---------- */
   services: [
-    { id:"classic",   cat:"hair",    price:150, duration:30, home:false, img:"assets/images/services/classic-cut.webp",
+    { id:"classic",   cat:"hair",    price:150, duration:30, home:true,  img:"assets/images/services/classic-cut.webp",
       nameAr:"قص شعر كلاسيكي", nameEn:"Classic Haircut",
       descAr:"قصة كلاسيكية أنيقة تناسب إطلالتك اليومية.", descEn:"An elegant classic cut for your everyday look." },
-    { id:"fade",      cat:"hair",    price:200, duration:40, home:false, img:"assets/images/services/fade-cut.webp",
+    { id:"fade",      cat:"hair",    price:200, duration:40, home:true,  img:"assets/images/services/fade-cut.webp",
       nameAr:"قص شعر تدريج Fade", nameEn:"Fade Haircut",
       descAr:"تدريج احترافي بأحدث تقنيات الحلاقة.", descEn:"Professional fade with the latest techniques." },
     { id:"styling",   cat:"hair",    price:100, duration:20, home:true,  img:"assets/images/services/styling.webp",
@@ -60,7 +60,7 @@ const CONFIG = {
     { id:"beard",     cat:"beard",   price:80,  duration:20, home:true,  img:"assets/images/services/beard-trim.webp",
       nameAr:"تهذيب الذقن", nameEn:"Beard Trim",
       descAr:"تهذيب وتشكيل دقيق للحية.", descEn:"Precise beard shaping and detailing." },
-    { id:"hairbeard", cat:"beard",   price:250, duration:60, home:false, img:"assets/images/services/hair-beard.webp",
+    { id:"hairbeard", cat:"beard",   price:250, duration:60, home:true,  img:"assets/images/services/hair-beard.webp",
       nameAr:"حلاقة الشعر والذقن", nameEn:"Haircut + Beard",
       descAr:"باقة متكاملة للشعر والذقن معًا.", descEn:"A complete hair and beard package." },
     { id:"facial",    cat:"skin",    price:250, duration:40, home:true,  img:"assets/images/services/facial.webp",
@@ -72,7 +72,7 @@ const CONFIG = {
     { id:"haircare",  cat:"haircare",    price:350, duration:45, home:true,  img:"assets/images/services/hair-care.webp",
       nameAr:"عناية متكاملة بالشعر", nameEn:"Complete Hair Care",
       descAr:"غسيل لطيف، وماسك ترطيب، وتدليك لفروة الرأس، ثم تصفيف حسب طبيعة الشعر.", descEn:"Gentle wash, conditioning mask, scalp massage and styling tailored to your texture." },
-    { id:"botanical-cut", cat:"haircare", price:550, duration:75, home:false, img:"assets/images/editorial/wash.webp",
+    { id:"botanical-cut", cat:"haircare", price:550, duration:75, home:true,  img:"assets/images/editorial/wash.webp",
       nameAr:"باقة التنعيم النباتي والقص", nameEn:"Botanical Smooth & Cut",
       descAr:"قص حسب شكل الوجه، ثم ماسك بزيوت نباتية وتصفيف بالفرشاة لفرد مؤقت بلمسة ناعمة.", descEn:"A tailored cut, a botanical oil mask and a smoothing brush finish for a temporary straightened look." },
     { id:"kids",      cat:"hair",    price:120, duration:30, home:true,  img:"assets/images/services/kids.webp",
