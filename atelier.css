@@ -173,7 +173,6 @@ html[dir="rtl"] .session-copy{direction:rtl}
 }
 
 .booking-entry{position:relative}
-.scene-shadow{position:absolute;inset:0 -35%;pointer-events:none;background:linear-gradient(109deg,transparent 25%,rgba(32,18,12,.7) 52%,transparent 76%)}
 
 /* Let each photograph and its booking strip share one edge. */
 .booking-entry {
@@ -255,16 +254,17 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
 
 
 
+.booking-entry .session-photo picture { position: absolute; inset: 0; }
 .booking-entry[data-mode] .session-photo img { object-fit: cover; object-position: center; }
-.booking-entry[data-mode="groom"] .session-photo img { object-position: center 12%; }
+.booking-entry .session-photo img[src*="/wedding-prep-"] { object-position: center 12%; }
 @media (min-width: 769px) and (orientation: landscape) {
   .booking-entry .session-photo {
     width: 100%;
     height: min(37vw, 56svh, calc(100svh - var(--header-h) - 9rem));
   }
-  .booking-entry[data-mode="salon"] .session-photo img { object-position: center 66%; }
-  .booking-entry[data-mode="home"] .session-photo img { object-position: center 32%; }
-  .booking-entry[data-mode="groom"] .session-photo img { object-position: center 36%; }
+  .booking-entry .session-photo img[src*="/salon-atelier-"] { object-position: center 66%; }
+  .booking-entry .session-photo img[src*="/home-haircut-"] { object-position: center 32%; }
+  .booking-entry .session-photo img[src*="/wedding-prep-"] { object-position: center 36%; }
 }
 
 

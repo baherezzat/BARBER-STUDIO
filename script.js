@@ -672,10 +672,12 @@ function buildWaMessage() {
 const bookingScenes = { salon: "salon-atelier", home: "home-haircut", groom: "wedding-prep" };
 
 let sceneRequest = 0;
+let activeFade = null;
 async function showBookingPhoto(mode) {
   const entry = document.querySelector(".booking-entry");
   const request = ++sceneRequest;
-  if (entry.dataset.mode === mode) return;
+  if (activeFade) await activeFade;
+  if (request !== sceneRequest || entry.dataset.mode === mode) return;
   const current = document.getElementById("bookingPhoto");
   const frame = current.closest("picture");
   const nextFrame = frame.cloneNode(true);
@@ -694,28 +696,15 @@ async function showBookingPhoto(mode) {
   current.removeAttribute("id");
   frame.after(nextFrame);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { frame.remove(); return; }
-  const timing = {duration:760, easing:"cubic-bezier(.32,0,.18,1)"};
-  if (matchMedia("(min-width: 769px)").matches) {
-    nextFrame.animate([{opacity: 0}, {opacity: 1}], timing).finished.then(() => frame.remove());
-    return;
-  }
-  current.animate([
-    {filter:"brightness(1)"}, {filter:"brightness(.48)", offset:.5}, {filter:"brightness(.6)"}
-  ], timing);
-  const animation = next.animate([
-    {opacity:0, filter:"brightness(.6)", transform:"scale(1.045) translateX(.8%)"},
-    {opacity:.32, offset:.35},
-    {opacity:1, filter:"brightness(1)", transform:"scale(1) translateX(0)"}
-  ], timing);
-  const shade = document.createElement("span");
-  shade.className = "scene-shadow";
-  frame.parentElement.append(shade);
-  shade.animate([
-    {opacity:0, transform:"translateX(-65%)"},
-    {opacity:.65, offset:.42},
-    {opacity:0, transform:"translateX(65%)"}
-  ], timing).finished.then(() => shade.remove());
-  animation.finished.then(() => frame.remove());
+  const fade = nextFrame.animate([{opacity: 0}, {opacity: 1}], {
+    duration: 1150,
+    easing: "cubic-bezier(.42, 0, .58, 1)"
+  });
+  activeFade = fade.finished.then(() => {
+    frame.remove();
+    activeFade = null;
+  });
+  await activeFade;
 }
 
 for (const button of document.querySelectorAll(".session-modes button")) {
