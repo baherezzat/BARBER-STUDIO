@@ -193,7 +193,7 @@ html[dir="rtl"] .session-copy{direction:rtl}
 .booking-entry .session-brand { display: none; }
 .booking-entry .session-copy h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.7rem); }
 .booking-entry .session-modes {
-  width: min(100%, 49rem);
+  width: min(100%, 56rem);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
 }
@@ -203,13 +203,13 @@ html[dir="rtl"] .session-copy{direction:rtl}
   justify-content: space-between;
   gap: .5rem;
   min-width: 0;
-  min-height: 50px;
-  padding: .55rem 1.125rem;
+  min-height: 58px;
+  padding: .6rem 1.25rem;
   border: 1px solid #ceb087;
   border-radius: 2px;
   background: linear-gradient(110deg, #f3e2c8, #e8c99c);
   color: #30231d;
-  font-size: clamp(1.125rem, 1.75vw, 1.5rem);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
   text-align: start;
 }
 .booking-entry .session-modes button::after {
@@ -236,8 +236,8 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   .booking-entry .session-copy h1 { font-size: 1.45rem; }
 }
 @media (max-width: 740px) {
-  .booking-entry .session-modes { width: 94%; }
-  .booking-entry .session-modes button { min-height: 50px; padding: .4rem 1rem; font-size: 1.1875rem; }
+  .booking-entry .session-modes { width: 100%; }
+  .booking-entry .session-modes button { min-height: 58px; padding: .45rem 1.125rem; font-size: 1.375rem; }
 }
 @media (min-width: 769px) and (orientation: landscape) {
   .booking-entry .session-photo {
@@ -249,8 +249,8 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   .booking-entry .session-photo picture { position: absolute; inset: 0; }
   .booking-entry .session-copy { padding-top: .25rem; gap: .3rem; }
   .booking-entry .session-copy h1 { font-size: clamp(2rem, 3.3vw, 3rem); }
-  .booking-entry .session-modes { width: min(100%, 52rem); }
-  .booking-entry .session-modes button { min-height: 58px; font-size: clamp(1.3rem, 1.9vw, 1.6875rem); }
+  .booking-entry .session-modes { width: min(100%, 60rem); }
+  .booking-entry .session-modes button { min-height: 70px; font-size: clamp(1.5rem, 2.25vw, 2rem); }
 }
 
 
