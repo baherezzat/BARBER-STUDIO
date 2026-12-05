@@ -193,8 +193,8 @@ html[dir="rtl"] .session-copy{direction:rtl}
 .booking-entry .session-brand { display: none; }
 .booking-entry .session-copy h1 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.7rem); }
 .booking-entry .session-modes {
-  width: min(100%, 58rem);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 46rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
 }
 .booking-entry .session-modes button {
@@ -249,7 +249,7 @@ html[dir="rtl"] .session-modes button::after { transform: rotate(-45deg); }
   .booking-entry .session-photo picture { position: absolute; inset: 0; }
   .booking-entry .session-copy { padding-top: .25rem; gap: .3rem; }
   .booking-entry .session-copy h1 { font-size: clamp(2rem, 3.3vw, 3rem); }
-  .booking-entry .session-modes { width: min(100%, 66rem); }
+  .booking-entry .session-modes { width: min(100%, 48rem); }
   .booking-entry .session-modes button { min-height: 50px; font-size: clamp(1.15rem, 1.7vw, 1.5rem); }
 }
 

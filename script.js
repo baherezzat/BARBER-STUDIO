@@ -44,7 +44,7 @@ const I18N = {
     filterHome:"الزيارات المنزلية", filterGroom:"باقات العريس",
     addToBooking:"أضف للحجز", added:"تمت الإضافة ✓", minAbbrev:"دقيقة",
     duration:"المدة", price:"السعر",
-    bookThisCut:"احجز هذه القصة",
+    bookThisCut:"احجز القصة في البيت", requestedCut:"القصّة المطلوبة", decideDuringVisit:"هختار وقت الزيارة",
     contactLabels:{ phone:"رقم الهاتف", whatsapp:"واتساب", address:"العنوان", hours:"مواعيد العمل", areas:"مناطق التغطية المنزلية", follow:"تابعنا", maps:"موقعنا على الخرائط", call:"اتصل الآن" },
     /* booking */
     bkTitle:"احجز موعدك",
@@ -114,7 +114,7 @@ const I18N = {
     filterHome:"Home Visits", filterGroom:"Groom Packages",
     addToBooking:"Add to Booking", added:"Added ✓", minAbbrev:"min",
     duration:"Duration", price:"Price",
-    bookThisCut:"Book This Cut",
+    bookThisCut:"Book this cut at home", requestedCut:"Requested haircut", decideDuringVisit:"Choose during the visit",
     contactLabels:{ phone:"Phone", whatsapp:"WhatsApp", address:"Address", hours:"Working Hours", areas:"Home Service Areas", follow:"Follow Us", maps:"Find Us on Maps", call:"Call Now" },
     bkTitle:"Book Your Appointment",
     steps:["Booking Type","Services","Date & Time","Your Details","Summary","Send"],
@@ -153,7 +153,7 @@ const t = (key) => (I18N[LANG] && I18N[LANG][key] !== undefined ? I18N[LANG][key
 
 const Booking = {
   step: 1,
-  type: null,          // salon | home | groom | group
+  type: null,          // home | groom
   services: {},      // id -> qty
   groomPackage: null,
   date: null,        // Date object
@@ -242,7 +242,7 @@ function renderServices() {
           <span class="service-price">${money(s.price)}</span>
           <span class="service-duration">${s.duration} ${t("minAbbrev")}</span>
         </div>
-        <button class="service-add" data-add-service="${s.id}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>
+        ${s.cat === "home" ? `<button class="service-add" data-add-service="${s.id}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -362,12 +362,11 @@ function renderContact() {
 const modal = document.getElementById("bookingModal");
 
 function availableForType(service, type) {
-  if (type === "group") return service.home;
-  return type === "home" ? service.cat === "home" : type === "salon" && service.cat !== "home";
+  return type === "home" && service.cat === "home";
 }
 
 function chooseBookingType(type) {
-  if (Booking.type === type) return;
+  if (!["home", "groom"].includes(type) || Booking.type === type) return;
   Booking.type = type;
   Booking.groomPackage = null;
   Booking.cutNote = null;
@@ -378,11 +377,10 @@ function chooseBookingType(type) {
 }
 
 function openBooking(opts = {}) {
+  if (opts.type && !["home", "groom"].includes(opts.type)) return;
   if (opts.type || opts.groomId) chooseBookingType(opts.groomId ? "groom" : opts.type);
   if (opts.serviceId) { Booking.services = { [opts.serviceId]: 1 }; }
   if (opts.cutSlug) {
-    const s = getService("fade");
-    Booking.services = s ? { fade: 1 } : {};
     Booking.cutNote = opts.cutSlug;
   }
   if (opts.groomId) { Booking.type = "groom"; Booking.groomPackage = opts.groomId; }
@@ -400,7 +398,7 @@ function closeBooking() {
 }
 
 function resetBooking() {
-  Booking.step = 1; Booking.type = null; Booking.services = {};
+  Booking.step = 1; Booking.type = null; Booking.services = {}; Booking.cutNote = null;
   Booking.groomPackage = null; Booking.date = null; Booking.time = null;
   Booking.customer = { name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"" };
 }
@@ -431,8 +429,8 @@ function renderBooking() {
   /* ---- STEP 1: type ---- */
   if (Booking.step === 1) {
     const types = [
-      { key:"salon", label:t("typeSalon") }, { key:"home", label:t("typeHome") },
-      { key:"groom", label:t("typeGroom") }, { key:"group", label:t("typeGroup") }
+      { key:"home", label:t("typeHome") },
+      { key:"groom", label:t("typeGroom") }
     ];
     body.innerHTML = `<div class="bk-types">${types.map(tp =>
       `<button class="bk-type ${Booking.type===tp.key?"selected":""}" data-bk-type="${tp.key}">
@@ -444,7 +442,7 @@ function renderBooking() {
   if (Booking.step === 2) {
     let html = `<p style="font-size:.9rem;color:var(--gray);margin-bottom:.8rem">${t("chooseServices")}</p>`;
     const scene = bookingScenes[Booking.type];
-    if (scene) html = `<div class="booking-scene"><img alt="" width="960" height="320" sizes="(max-width: 768px) 100vw, 680px" srcset="assets/images/hero/panorama/${scene}-960.webp 960w, assets/images/hero/panorama/${scene}-3840.webp 3840w" src="assets/images/hero/panorama/${scene}-960.webp"><strong>${esc(t({salon:"typeSalon",home:"typeHome",groom:"typeGroom"}[Booking.type]))}</strong></div>` + html;
+    if (scene) html = `<div class="booking-scene"><img alt="" width="960" height="320" sizes="(max-width: 768px) 100vw, 680px" srcset="assets/images/hero/panorama/${scene}-960.webp 960w, assets/images/hero/panorama/${scene}-3840.webp 3840w" src="assets/images/hero/panorama/${scene}-960.webp"><strong>${esc(t({home:"typeHome",groom:"typeGroom"}[Booking.type]))}</strong></div>` + html;
     if (Booking.type === "groom") {
       html += CONFIG.groomPackages.map(p => {
         const name = LANG==="ar" ? p.nameAr : p.nameEn;
@@ -472,6 +470,13 @@ function renderBooking() {
             </div>
           </div>`;
         }).join("");
+    }
+    if (Booking.type === "home") {
+      const options = CONFIG.haircuts.map(cut =>
+        `<option value="${esc(cut.slug)}" ${cut.slug === Booking.cutNote ? "selected" : ""}>${esc(LANG === "ar" ? cut.nameAr : cut.nameEn)}</option>`
+      ).join("");
+      html += `<div class="bk-field"><label for="visitHaircut">${t("requestedCut")}</label>
+        <select id="visitHaircut"><option value="">${t("decideDuringVisit")}</option>${options}</select></div>`;
     }
     body.innerHTML = html + err;
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
@@ -532,7 +537,7 @@ function renderBooking() {
   /* ---- STEP 5: summary ---- */
   if (Booking.step === 5) {
     const calc = calcTotals();
-    const typeLabel = { salon:t("typeSalon"), home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
+    const typeLabel = { home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
     const rows = [
       [t("summaryType"), esc(typeLabel)],
       [t("summaryServices"), calc.items.length ? esc(calc.items.map(i=>`${i.name}${i.qty>1?` ×${i.qty}`:""}`).join("، ")) : "—"],
@@ -541,6 +546,8 @@ function renderBooking() {
       [t("summaryDuration"), `${calc.minutes} ${t("minAbbrev")}`],
       [t("summarySubtotal"), money(calc.subtotal)]
     ];
+    const cut = CONFIG.haircuts.find(h => h.slug === Booking.cutNote);
+    if (Booking.type === "home" && cut) rows.push([t("requestedCut"), esc(LANG === "ar" ? cut.nameAr : cut.nameEn)]);
     if (isHomeBased()) rows.push([t("summaryTransport"), calc.transport ? money(calc.transport) : (calc.transportConfirm ? "—" : "0")]);
     rows.push([`<strong>${t("summaryTotal")}</strong>`, `<strong>${money(calc.total)}</strong>`]);
     body.innerHTML = `<div class="summary"><table>${rows.map(r=>`<tr class="${r[0].includes(t("summaryTotal"))?"total":""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>
@@ -633,7 +640,7 @@ function canProceed() {
 function buildWaMessage() {
   const calc = calcTotals();
   const c = Booking.customer;
-  const typeLabel = { salon:t("typeSalon"), home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
+  const typeLabel = { home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
   const svcNames = calc.items.map(i=>`${i.name}${i.qty>1?` x${i.qty}`:""}`).join("، ");
   const regionFee = CONFIG.transportFees.find(f=>f.key===c.region);
   const regionLabel = regionFee ? (LANG==="ar"?regionFee.noteAr:regionFee.noteEn) : (c.gov || "—");
@@ -745,7 +752,7 @@ document.addEventListener("click", (e) => {
   if (q("[data-close-booking]")) { closeBooking(); return; }
   if (q("[data-book-cut]")) {
     const slug = q("[data-book-cut]").dataset.bookCut;
-    openBooking({ type:"salon", cutSlug:slug, serviceId:"fade", step:2 });
+    openBooking({ type:"home", cutSlug:slug, serviceId:"homesingle", step:2 });
     return;
   }
   if (q("[data-book-groom]")) {
@@ -754,7 +761,8 @@ document.addEventListener("click", (e) => {
   }
   if (q("[data-add-service]")) {
     const id = q("[data-add-service]").dataset.addService;
-    chooseBookingType(getService(id).cat === "home" ? "home" : "salon");
+    if (!availableForType(getService(id), "home")) return;
+    chooseBookingType("home");
     Booking.services[id] = (Booking.services[id]||0) + 1;
     openBooking({step:2});
     renderServices();
@@ -841,6 +849,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("change", (e) => {
+  if (e.target.id === "visitHaircut") Booking.cutNote = e.target.value || null;
   const cust = e.target.closest("[data-cust]");
   if (cust) Booking.customer[cust.dataset.cust] = cust.value.trim();
   if (e.target.name === "groompkg") Booking.groomPackage = e.target.value;
