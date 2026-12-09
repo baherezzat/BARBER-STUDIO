@@ -1,5 +1,5 @@
 /* ============================================================
-   THE GENTLEMAN — BARBER STUDIO | config.js
+   GENTLE ROOM — Barber Shop | config.js
    كل بيانات الموقع القابلة للتعديل موجودة هنا فقط.
    عدّل هذه القيم دون الحاجة لتغيير HTML.
    ============================================================ */
@@ -7,7 +7,7 @@
 const CONFIG = {
 
   /* ---------- الهوية ---------- */
-  salonName: { ar: "ذا جنتلمان — استوديو الحلاقة", en: "THE GENTLEMAN — BARBER STUDIO" },
+  salonName: { ar: "جنتل روم — استوديو الحلاقة", en: "GENTLE ROOM — Barber Shop" },
   slogan: { ar: "أناقتك تبدأ من هنا... أينما كنت.", en: "Your elegance starts here... wherever you are." },
   currency: { ar: "ج.م", en: "EGP" },
 
@@ -85,7 +85,7 @@ const CONFIG = {
       nameAr:"حلاقة شعر وذقن منزلية", nameEn:"Home Haircut + Beard",
       descAr:"زيارة منزلية متكاملة للشعر والذقن.", descEn:"Complete home visit for hair and beard." },
     { id:"homecombo", cat:"home", price:650, duration:90, home:true, img:"assets/images/hero/home-haircut-960.webp",
-      nameAr:"كومبو الجنتلمان المنزلي", nameEn:"The Gentleman Home Combo",
+      nameAr:"كومبو جنتل روم المنزلي", nameEn:"Gentle Room Home Combo",
       descAr:"قص وتصفيف الشعر، وتهذيب الذقن وتحديدها، وفوطة دافئة، وتنظيف وترطيب الوجه.",
       descEn:"Haircut and styling, beard trim and line-up, warm towel, facial cleanse and moisturizer." }
   ],

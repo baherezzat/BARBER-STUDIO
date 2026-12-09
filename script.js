@@ -1,5 +1,5 @@
 /* ============================================================
-   THE GENTLEMAN — BARBER STUDIO | script.js
+   GENTLE ROOM — Barber Shop | script.js
    Vanilla JS. يعمل مباشرة بفتح index.html بدون خادم.
    ============================================================ */
 "use strict";
@@ -8,7 +8,7 @@
 const I18N = {
   ar: {
     dir: "rtl", bookSalon:"احجز داخل الصالون", bookHome:"احجز زيارة منزلية", bookGroom:"احجز تجهيز العريس",
-    brandName: "ذا جنتلمان", brandSub: "BARBER STUDIO",
+    brandName: "GENTLE ROOM", brandSub: "Barber Shop",
     navHome:"الرئيسية", navServices:"خدماتنا", navHaircuts:"أحدث القصات",
     navHomeService:"الزيارات المنزلية", navGroom:"باقات العريس",
     navGallery:"معرض الصور", navAbout:"من نحن", navContact:"اتصل بنا",
@@ -31,7 +31,7 @@ const I18N = {
     groomEyebrow:"باقات تجهيز العريس", groomTitle:"في أهم يوم في حياتك... خليك في أفضل إطلالة",
     groomFeatured:"الأكثر طلبًا", groomBook:"احجز باقة العريس",
     galleryEyebrow:"أعمالنا", galleryTitle:"معرض الصور",
-    aboutEyebrow:"من نحن", aboutTitle:"على كرسي الجنتلمان",
+    aboutEyebrow:"من نحن", aboutTitle:"على كرسي جنتل روم",
     aboutText:"نؤمن بأن الحلاقة ليست مجرد خدمة، بل تجربة متكاملة تعكس شخصيتك وأسلوبك. نقدم أحدث قصات الشعر العالمية وخدمات العناية الرجالية بأدوات احترافية، سواء داخل الصالون أو في راحة منزلك.",
     about1:"الاهتمام بأدق التفاصيل", about2:"النظافة والتعقيم", about3:"أساليب حلاقة عصرية",
     about4:"خدمات منزلية مرنة", about5:"تجربة مصممة لكل عميل",
@@ -78,7 +78,7 @@ const I18N = {
   },
   en: {
     dir: "ltr", bookSalon:"Book at the salon", bookHome:"Book a home visit", bookGroom:"Book groom prep",
-    brandName: "THE GENTLEMAN", brandSub: "BARBER STUDIO",
+    brandName: "GENTLE ROOM", brandSub: "Barber Shop",
     navHome:"Home", navServices:"Services", navHaircuts:"Trending Cuts",
     navHomeService:"Home Visits", navGroom:"Groom Packages",
     navGallery:"Gallery", navAbout:"About", navContact:"Contact",
@@ -877,8 +877,8 @@ function applyI18n() {
   document.documentElement.dir = I18N[LANG].dir;
   document.getElementById("langToggle").textContent = LANG === "ar" ? "EN" : "ع";
   document.title = LANG === "ar"
-    ? "ذا جنتلمان — حلاقة رجالية فاخرة | حجز زيارات منزلية وباقات العريس"
-    : "THE GENTLEMAN — Premium Barber Studio | Home Visits & Groom Packages";
+    ? "جنتل روم — حلاقة رجالية فاخرة | حجز زيارات منزلية وباقات العريس"
+    : "GENTLE ROOM — Premium Barber Studio | Home Visits & Groom Packages";
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const v = I18N[LANG][el.dataset.i18n];
     if (typeof v === "string") el.textContent = v;
