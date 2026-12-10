@@ -4,3 +4,7 @@ node_modules
 .wrangler
 wrangler.jsonc
 README.txt
+
+/server/
+/package.json
+/package-lock.json

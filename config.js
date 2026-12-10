@@ -47,48 +47,7 @@ const CONFIG = {
   homeVisitMinTotal: 0,              // يمكن ضبط حد أدنى للطلب المنزلي
 
   /* ---------- الخدمات (تجريبية — عدّل بحرية) ---------- */
-  services: [
-    { id:"classic",   cat:"hair",    price:150, duration:30, home:true,  img:"assets/images/services/classic-cut.webp",
-      nameAr:"قص شعر كلاسيكي", nameEn:"Classic Haircut",
-      descAr:"قصة كلاسيكية أنيقة تناسب إطلالتك اليومية.", descEn:"An elegant classic cut for your everyday look." },
-    { id:"fade",      cat:"hair",    price:200, duration:40, home:true,  img:"assets/images/services/fade-cut.webp",
-      nameAr:"قص شعر تدريج Fade", nameEn:"Fade Haircut",
-      descAr:"تدريج احترافي بأحدث تقنيات الحلاقة.", descEn:"Professional fade with the latest techniques." },
-    { id:"styling",   cat:"hair",    price:100, duration:20, home:true,  img:"assets/images/services/styling.webp",
-      nameAr:"تصفيف الشعر", nameEn:"Hair Styling",
-      descAr:"تصفيف نهائي بمنتجات عالمية.", descEn:"Final styling with premium products." },
-    { id:"beard",     cat:"beard",   price:80,  duration:20, home:true,  img:"assets/images/services/beard-trim.webp",
-      nameAr:"تهذيب الذقن", nameEn:"Beard Trim",
-      descAr:"تهذيب وتشكيل دقيق للحية.", descEn:"Precise beard shaping and detailing." },
-    { id:"hairbeard", cat:"beard",   price:250, duration:60, home:true,  img:"assets/images/services/hair-beard.webp",
-      nameAr:"حلاقة الشعر والذقن", nameEn:"Haircut + Beard",
-      descAr:"باقة متكاملة للشعر والذقن معًا.", descEn:"A complete hair and beard package." },
-    { id:"facial",    cat:"skin",    price:250, duration:40, home:true,  img:"assets/images/services/facial.webp",
-      nameAr:"تنظيف البشرة", nameEn:"Facial Cleanse",
-      descAr:"تنظيف عميق ومنعش للبشرة.", descEn:"Deep refreshing facial cleanse." },
-    { id:"mask",      cat:"skin",    price:150, duration:25, home:true,  img:"assets/images/services/face-mask.webp",
-      nameAr:"ماسك وترطيب الوجه", nameEn:"Face Mask & Moisture",
-      descAr:"ترطيب وماسك ينعش ملامحك.", descEn:"Mask and moisture to refresh your look." },
-    { id:"haircare",  cat:"haircare",    price:350, duration:45, home:true,  img:"assets/images/services/hair-care.webp",
-      nameAr:"عناية متكاملة بالشعر", nameEn:"Complete Hair Care",
-      descAr:"غسيل لطيف، وماسك ترطيب، وتدليك لفروة الرأس، ثم تصفيف حسب طبيعة الشعر.", descEn:"Gentle wash, conditioning mask, scalp massage and styling tailored to your texture." },
-    { id:"botanical-cut", cat:"haircare", price:550, duration:75, home:true,  img:"assets/images/editorial/wash.webp",
-      nameAr:"باقة التنعيم النباتي والقص", nameEn:"Botanical Smooth & Cut",
-      descAr:"قص حسب شكل الوجه، ثم ماسك بزيوت نباتية وتصفيف بالفرشاة لفرد مؤقت بلمسة ناعمة.", descEn:"A tailored cut, a botanical oil mask and a smoothing brush finish for a temporary straightened look." },
-    { id:"kids",      cat:"hair",    price:120, duration:30, home:true,  img:"assets/images/services/kids.webp",
-      nameAr:"حلاقة الأطفال", nameEn:"Kids Haircut",
-      descAr:"حلاقة مريحة وآمنة للأطفال.", descEn:"A comfortable, safe haircut for kids." },
-    { id:"homesingle",cat:"home",    price:350, duration:45, home:true,  img:"assets/images/services/home-haircut.webp",
-      nameAr:"حلاقة شعر منزلية", nameEn:"Home Haircut Visit",
-      descAr:"حلاق محترف يصل إليك بأدواته كاملة.", descEn:"A professional barber at your door, fully equipped." },
-    { id:"homefull",  cat:"home",    price:450, duration:60, home:true,  img:"assets/images/services/home-full.webp",
-      nameAr:"حلاقة شعر وذقن منزلية", nameEn:"Home Haircut + Beard",
-      descAr:"زيارة منزلية متكاملة للشعر والذقن.", descEn:"Complete home visit for hair and beard." },
-    { id:"homecombo", cat:"home", price:650, duration:90, home:true, img:"assets/images/hero/home-haircut-960.webp",
-      nameAr:"كومبو جنتل روم المنزلي", nameEn:"Gentle Room Home Combo",
-      descAr:"قص وتصفيف الشعر، وتهذيب الذقن وتحديدها، وفوطة دافئة، وتنظيف وترطيب الوجه.",
-      descEn:"Haircut and styling, beard trim and line-up, warm towel, facial cleanse and moisturizer." }
-  ],
+  services: [],
 
   /* ---------- أحدث القصات ---------- */
   haircuts: [
@@ -112,20 +71,7 @@ const CONFIG = {
   ],
 
   /* ---------- باقات العريس ---------- */
-  groomPackages: [
-    { id:"essential", featured:false, price:750, img:"assets/images/groom/groom-essential.webp",
-      nameEn:"Essential Groom", nameAr:"الباقة الأساسية",
-      itemsAr:["قص شعر احترافي","حلاقة وتهذيب الذقن","تصفيف الشعر","زيارة منزلية"],
-      itemsEn:["Professional haircut","Beard trim & shave","Hair styling","Home visit"] },
-    { id:"premium", featured:true, price:1250, img:"assets/images/groom/groom-premium.webp",
-      nameEn:"Premium Groom", nameAr:"الباقة المميزة",
-      itemsAr:["جميع خدمات الباقة الأساسية","تنظيف البشرة","ماسك وترطيب الوجه","إزالة شعر الوجه","تجهيز نهائي للشعر والذقن"],
-      itemsEn:["All Essential services","Facial cleanse","Face mask & moisture","Facial hair removal","Final hair & beard finish"] },
-    { id:"royal", featured:false, price:1850, img:"assets/images/groom/groom-royal.webp",
-      nameEn:"Royal Groom", nameAr:"الباقة الملكية",
-      itemsAr:["جميع خدمات الباقة المميزة","عناية متكاملة بالشعر والبشرة","استشارة لاختيار الإطلالة المناسبة","زيارة منزلية أو للفندق","وقت إضافي مخصص للعريس","إمكانية إضافة أصدقاء وأقارب بتكلفة إضافية"],
-      itemsEn:["All Premium services","Complete hair & skin care","Style consultation","Home or hotel visit","Extra dedicated time","Add friends & relatives for extra fee"] }
-  ],
+  groomPackages: [],
 
   /* ---------- الخصومات ---------- */
   discounts: [

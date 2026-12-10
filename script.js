@@ -196,7 +196,7 @@ function calcTotals() {
     const p = getGroom(Booking.groomPackage);
     const people = Math.max(1, parseInt(Booking.customer.people) || 1);
     subtotal += p.price * people;
-    minutes += 90;
+    minutes += p.duration;
     items.push({ name: (LANG==="ar" ? p.nameAr : p.nameEn) + (people > 1 ? ` ×${people}` : ""), price: p.price * people });
   }
   let transport = 0, transportNote = null, transportConfirm = false;
@@ -376,7 +376,11 @@ function chooseBookingType(type) {
   renderServices();
 }
 
-function openBooking(opts = {}) {
+async function openBooking(opts = {}) {
+  if (!catalogLoaded) {
+    await initializeCatalog();
+    if (!catalogLoaded) { alert(LANG==="ar" ? "تعذّر تحميل الأسعار. حاول مرة أخرى." : "Please retry loading prices."); return; }
+  }
   if (opts.type && !["home", "groom"].includes(opts.type)) return;
   if (opts.type || opts.groomId) chooseBookingType(opts.groomId ? "groom" : opts.type);
   if (opts.serviceId) { Booking.services = { [opts.serviceId]: 1 }; }
@@ -719,7 +723,7 @@ setInterval(() => {
   showBookingPhoto(modes[(modes.indexOf(hero.dataset.mode) + 1) % modes.length]);
 }, 3000);
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const q = (sel) => e.target.closest(sel);
 
   if (q("[data-nav]")) {
@@ -822,9 +826,29 @@ document.addEventListener("click", (e) => {
   if (q("[data-bk-back]")) { Booking.step = Math.max(1, Booking.step-1); renderBooking(); return; }
   if (q("[data-bk-next]")) { if (canProceed()) { Booking.step = Math.min(5, Booking.step+1); renderBooking(); } return; }
   if (q("[data-bk-send]")) {
-    const calc = calcTotals();
-    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildWaMessage())}`;
-    window.open(url, "_blank", "noopener");
+    const button = q("[data-bk-send]");
+    button.disabled = true;
+    const previous = buildWaMessage();
+    try {
+      await loadCatalog();
+      if (!modal.classList.contains("open") || Booking.step !== 5) return;
+      let removed = false;
+      for (const id of Object.keys(Booking.services)) {
+        if (!getService(id)) { delete Booking.services[id]; removed = true; }
+      }
+      if (Booking.groomPackage && !getGroom(Booking.groomPackage)) {
+        Booking.groomPackage = null; removed = true;
+      }
+      if (removed || previous !== buildWaMessage()) {
+        if (removed) Booking.step = 2;
+        renderBooking();
+        alert(LANG === "ar" ? "تم تحديث الخدمات. راجع اختيارك والإجمالي قبل الإرسال." : "The menu has changed. Review your selection and total before sending.");
+        return;
+      }
+      location.assign("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(buildWaMessage()));
+    } catch {
+      alert(LANG === "ar" ? "تعذّر التحقق من السعر. حاول مرة أخرى." : "Could not verify prices. Please retry.");
+    } finally { button.disabled = false; }
     return;
   }
 
@@ -895,7 +919,29 @@ document.getElementById("langToggle").addEventListener("click", () => {
 });
 
 /* ---------- init ---------- */
+async function loadCatalog() {
+  const response = await fetch("/api/catalog", {cache:"no-store"});
+  if (!response.ok) throw new Error("Catalog unavailable");
+  const rows = await response.json();
+  CONFIG.services = rows.filter(row => row.kind === "home");
+  CONFIG.groomPackages = rows.filter(row => row.kind === "groom");
+}
+let catalogLoaded = false;
+async function initializeCatalog() {
+  try {
+    await loadCatalog();
+    catalogLoaded = true;
+    applyI18n();
+  } catch {
+    const retry = document.createElement("button");
+    retry.className = "btn btn-outline";
+    retry.textContent = LANG === "ar" ? "تعذّر تحميل الأسعار · إعادة المحاولة" : "Reload prices";
+    retry.onclick = initializeCatalog;
+    document.getElementById("servicesGrid").replaceChildren(retry);
+  }
+}
 applyI18n();
+initializeCatalog();
 
 function revealPanel(hash) {
   const panel = document.getElementById((hash || "").slice(1));
