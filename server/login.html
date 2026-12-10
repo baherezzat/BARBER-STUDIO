@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول صاحب الصالون · Gentle Room</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#211a17;color:#fff4df;font:17px/1.6 system-ui}main{text-align:center;padding:32px 20px}img{height:84px}h1{font-size:27px;margin:.8em 0 .2em}p{color:#e5c693;margin:0 0 24px}#signin{display:flex;justify-content:center}output{display:block;max-width:340px;margin:16px auto}</style>
+<main><img src="/assets/icons/gentle-room.svg" alt="Gentle Room"><h1>دخول صاحب الصالون</h1><p>سجّل بحساب جوجل لإدارة الخدمات والأسعار.</p><div id="signin"></div><output role="status" id="status"></output></main>
+<script>
+function showLogin(){
+  google.accounts.id.initialize({client_id:"CLIENT_ID_VALUE",nonce:"NONCE_VALUE",callback:async ({credential})=>{
+    const status=document.getElementById('status');
+    try {
+      const response=await fetch('/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential})});
+      if(response.ok){location.replace('/admin');return}
+      status.textContent=response.status===403?'الدخول متاح بحساب صاحب الصالون فقط.':'انتهت محاولة الدخول. حدّث الصفحة وحاول مرة أخرى.';
+    } catch {status.textContent='تعذّر الاتصال. حاول مرة أخرى.'}
+  }});
+  google.accounts.id.renderButton(document.getElementById('signin'),{theme:'outline',size:'large',locale:'ar'});
+}
+</script>
+<script async src="https://accounts.google.com/gsi/client" onload="showLogin()" onerror="document.getElementById('status').textContent='تعذّر تحميل زر جوجل. حدّث الصفحة وحاول مرة أخرى.'"></script></html>
