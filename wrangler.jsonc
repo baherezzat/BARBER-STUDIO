@@ -2,5 +2,12 @@
   "name": "barber-studio",
   "compatibility_date": "2026-12-07",
   "assets": { "directory": "." },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gentle-room-db",
+      "database_id": "78482867-fe0e-47dc-8b39-cd2da8af33ef"
+    }
+  ]
 }
