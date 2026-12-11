@@ -19,6 +19,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="atelier.css">
+<link rel="manifest" href="/booking.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/owner-app/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="GENTLE ROOM">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#211a17">
+<script defer src="/assets/owner-app/install.js" data-public-booking></script>
 </head>
 <body>
 
@@ -94,6 +100,11 @@
       <strong>GENTLE ROOM</strong>
       <p data-i18n="slogan">أناقتك تبدأ من هنا... أينما كنت.</p>
     </div>
+    <details id="install-help" hidden>
+      <summary style="cursor:pointer">تثبيت تطبيق GENTLE ROOM</summary>
+      <p id="install-guide"></p>
+      <button id="install-action" type="button" hidden>تثبيت التطبيق</button>
+    </details>
     <div class="footer-social" id="footerSocial"></div>
     <p class="footer-copy">© 2026 GENTLE ROOM — <span data-i18n="footerNote">جميع الحقوق محفوظة</span></p>
   </div>
