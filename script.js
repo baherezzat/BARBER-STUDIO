@@ -148,7 +148,15 @@ const I18N = {
 };
 
 /* ---------------- STATE ---------------- */
-let LANG = localStorage.getItem("tg-lang") || "ar";
+let LANG = "ar";
+try { if (localStorage.getItem("tg-lang") === "en") LANG = "en"; } catch {}
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.hasAttribute("data-fallback")) {
+    image.removeAttribute("data-fallback");
+    image.src = "assets/images/hero/private-studio.webp";
+  }
+}, true);
 const t = (key) => (I18N[LANG] && I18N[LANG][key] !== undefined ? I18N[LANG][key] : key);
 
 const Booking = {
@@ -234,15 +242,15 @@ function renderServices() {
     const desc = LANG==="ar" ? s.descAr : s.descEn;
     const qty = Booking.services[s.id] || 0;
     return `<article class="service-card">
-      <figure><img src="${s.img}" alt="${esc(name)}" loading="lazy" width="600" height="450" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'"></figure>
+      <figure><img src="${esc(s.img)}" alt="${esc(name)}" loading="lazy" width="600" height="450" data-fallback></figure>
       <div class="service-body">
         <h3 class="service-name">${esc(name)}</h3>
         <p class="service-desc">${esc(desc)}</p>
         <div class="service-meta">
           <span class="service-price">${money(s.price)}</span>
-          <span class="service-duration">${s.duration} ${t("minAbbrev")}</span>
+          <span class="service-duration">${esc(s.duration)} ${t("minAbbrev")}</span>
         </div>
-        ${availableForType(s, "home") ? `<button class="service-add" data-add-service="${s.id}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>` : ""}
+        ${availableForType(s, "home") ? `<button class="service-add" data-add-service="${esc(s.id)}">${qty>0 ? `${t("added")} (${qty})` : t("addToBooking")}</button>` : ""}
       </div>
     </article>`;
   }).join("");
@@ -254,7 +262,7 @@ function renderHaircuts() {
     const name = LANG==="ar" ? h.nameAr : h.nameEn;
     const desc = LANG==="ar" ? h.descAr : h.descEn;
     return `<figure class="haircut-item">
-      <img src="assets/images/haircuts/${h.slug}.webp" alt="${esc(name)} — ${esc(h.nameEn)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'">
+      <img src="assets/images/haircuts/${h.slug}.webp" alt="${esc(name)} — ${esc(h.nameEn)}" loading="lazy" data-fallback>
       <figcaption class="haircut-info">
         <h3>${esc(name)}${LANG==="ar" ? ` <small lang="en" dir="ltr">${esc(h.nameEn)}</small>` : ""}</h3>
         <p>${esc(desc)}</p>
@@ -271,12 +279,12 @@ function renderGroom() {
     const items = LANG==="ar" ? p.itemsAr : p.itemsEn;
     return `<article class="groom-card ${p.featured?"featured":""}">
       ${p.featured ? `<span class="groom-badge">${t("groomFeatured")}</span>` : ""}
-      <figure><img src="${p.img}" alt="${esc(name)}" loading="lazy" width="700" height="900" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'"></figure>
+      <figure><img src="${esc(p.img)}" alt="${esc(name)}" loading="lazy" width="700" height="900" data-fallback></figure>
       <div class="groom-body">
         <h3 class="groom-name">${esc(name)}</h3>
         <p class="groom-price">${money(p.price)} <small>${t("perPerson")}</small></p>
         <ul>${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
-        <button class="btn ${p.featured?"btn-gold":"btn-outline"} btn-block" data-book-groom="${p.id}">${t("groomBook")}</button>
+        <button class="btn ${p.featured?"btn-gold":"btn-outline"} btn-block" data-book-groom="${esc(p.id)}">${t("groomBook")}</button>
       </div>
     </article>`;
   }).join("");
@@ -287,7 +295,7 @@ let lbIndex = 0;
 function renderGallery() {
   document.getElementById("galleryGrid").innerHTML = CONFIG.gallery.map((g,i) =>
     `<figure class="masonry-item" data-lb="${i}" tabindex="0" role="button" aria-label="${esc(LANG==="ar"?g.ar:g.en)}">
-      <img src="${g.img}" alt="${esc(LANG==="ar"?g.ar:g.en)}" loading="lazy" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'">
+      <img src="${g.img}" alt="${esc(LANG==="ar"?g.ar:g.en)}" loading="lazy" data-fallback>
       <figcaption>${esc(LANG==="ar"?g.ar:g.en)}</figcaption>
     </figure>`).join("");
 }
@@ -451,10 +459,10 @@ function renderBooking() {
       html += CONFIG.groomPackages.map(p => {
         const name = LANG==="ar" ? p.nameAr : p.nameEn;
         return `<div class="bk-svc">
-          <img src="${p.img}" alt="${esc(name)}" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'">
+          <img src="${esc(p.img)}" alt="${esc(name)}" data-fallback>
           <div class="bk-svc-info"><strong>${esc(name)}</strong><small>${money(p.price)} ${t("perPerson")}</small></div>
           <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem">
-            <input type="radio" name="groompkg" value="${p.id}" ${Booking.groomPackage===p.id?"checked":""}> ${esc(t("groomBook"))}
+            <input type="radio" name="groompkg" value="${esc(p.id)}" ${Booking.groomPackage===p.id?"checked":""}> ${esc(t("groomBook"))}
           </label>
         </div>`;
       }).join("");
@@ -465,12 +473,12 @@ function renderBooking() {
           const name = LANG==="ar" ? s.nameAr : s.nameEn;
           const qty = Booking.services[s.id] || 0;
           return `<div class="bk-svc">
-            <img src="${s.img}" alt="${esc(name)}" onerror="this.onerror=null;this.src='assets/images/hero/private-studio.webp'">
-            <div class="bk-svc-info"><strong>${esc(name)}</strong>${s.cat === "home" ? `<small style="display:block">${esc(LANG === "ar" ? s.descAr : s.descEn)}</small>` : ""}<small>${money(s.price)} · ${s.duration} ${t("minAbbrev")}</small></div>
+            <img src="${esc(s.img)}" alt="${esc(name)}" data-fallback>
+            <div class="bk-svc-info"><strong>${esc(name)}</strong>${s.cat === "home" ? `<small style="display:block">${esc(LANG === "ar" ? s.descAr : s.descEn)}</small>` : ""}<small>${money(s.price)} · ${esc(s.duration)} ${t("minAbbrev")}</small></div>
             <div class="qty">
-              <button data-qty="${s.id}|-1" aria-label="minus">−</button>
+              <button data-qty="${esc(s.id)}|-1" aria-label="minus">−</button>
               <span>${qty}</span>
-              <button data-qty="${s.id}|1" aria-label="plus">+</button>
+              <button data-qty="${esc(s.id)}|1" aria-label="plus">+</button>
             </div>
           </div>`;
         }).join("");
@@ -632,7 +640,12 @@ function canProceed() {
   if (Booking.step === 4) {
     const c = Booking.customer;
     document.querySelectorAll("[data-cust]").forEach(el => { c[el.dataset.cust] = el.value.trim(); });
-    c.people = Math.max(1, parseInt(c.people) || 1);
+    if (!Number.isInteger(Number(c.people)) || Number(c.people) < 1 || Number(c.people) > 20) {
+      setErr(LANG === "ar" ? "اختار عدد الأشخاص من ١ إلى ٢٠." : "Choose between 1 and 20 people.");
+      document.getElementById("fPeople").focus();
+      return false;
+    }
+    c.people = Number(c.people);
     if (!c.name || c.name.trim().length < 3) { setErr(t("errName")); document.getElementById("fName").classList.add("invalid"); return false; }
     if (!/^01[0-9]{9}$/.test(c.phone.replace(/\s/g,""))) { setErr(t("errPhone")); document.getElementById("fPhone").classList.add("invalid"); return false; }
     if (needsAddress() && (!c.gov || !c.region || !c.address)) { setErr(t("errAddress")); return false; }
@@ -914,7 +927,7 @@ function applyI18n() {
 }
 document.getElementById("langToggle").addEventListener("click", () => {
   LANG = LANG === "ar" ? "en" : "ar";
-  localStorage.setItem("tg-lang", LANG);
+  try { localStorage.setItem("tg-lang", LANG); } catch {}
   applyI18n();
 });
 
@@ -926,6 +939,8 @@ async function loadCatalog() {
   CONFIG.services = rows.filter(row => row.kind === "home");
   CONFIG.groomPackages = rows.filter(row => row.kind === "groom");
 }
+CONFIG.services = [];
+CONFIG.groomPackages = [];
 let catalogLoaded = false;
 async function initializeCatalog() {
   try {

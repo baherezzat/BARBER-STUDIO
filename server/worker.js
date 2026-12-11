@@ -2,7 +2,39 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import loginPage from "./login.html";
 import page from "./admin.html";
 
-const json = (data,status=200) => Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+const json = (data,status=200) => Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+function adminHeaders(scriptNonce, login = false) {
+  const google = login ? " https://accounts.google.com" : "";
+  return {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'nonce-${scriptNonce}'${google}; style-src 'self' 'unsafe-inline'${google}; frame-src 'self'${google}; connect-src 'self'${google}; img-src 'self' data:${google}; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`
+  };
+}
+
+async function readSmallJson(request) {
+  const limit = 8192;
+  if (!request.body || Number(request.headers.get("Content-Length")) > limit) return null;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let length = 0, source = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > limit) { await reader.cancel(); return null; }
+      source += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(source + decoder.decode());
+  } catch { return null; }
+  finally { reader.releaseLock(); }
+}
 const categories = ["hair","beard","skin","haircare","home"];
 const clientID = "288684995316-nnq13blo29o2bur5i4tkgins8tqcmtlc.apps.googleusercontent.com";
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
@@ -26,11 +58,11 @@ async function identity(request,env,token) {
   } catch { return null; }
 }
 function loginScreen() {
-  const nonce=crypto.randomUUID();
-  return new Response(loginPage.replace("CLIENT_ID_VALUE",clientID).replace("NONCE_VALUE",nonce),{headers:{
-    "Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Set-Cookie":setCookie(nonceName,nonce,3600),
-    "Cross-Origin-Opener-Policy":"same-origin-allow-popups","X-Frame-Options":"DENY"
-  }});
+  const nonce = crypto.randomUUID();
+  const scriptNonce = crypto.randomUUID();
+  return new Response(loginPage.replace("SCRIPT_NONCE",scriptNonce).replace("CLIENT_ID_VALUE",clientID).replace("NONCE_VALUE",nonce), {
+    headers: {...adminHeaders(scriptNonce,true), "Set-Cookie":setCookie(nonceName,nonce,3600)}
+  });
 }
 async function catalog(db,admin) {
   const filter = admin ? "" : " WHERE enabled=1";
@@ -39,10 +71,12 @@ async function catalog(db,admin) {
 }
 async function save(request,db) {
   if(request.headers.get("Origin")!==new URL(request.url).origin || !request.headers.get("Content-Type")?.startsWith("application/json")) return json({},403);
-  const form=await request.json().catch(()=>null);
+  const form=await readSmallJson(request);
   if(!form || !["home","groom"].includes(form.kind) || ![form.nameAr,form.nameEn].every(n=>typeof n==="string" && n.trim() && n.length<=120)
     || !Number.isSafeInteger(form.price) || form.price<0 || form.price>1000000 || !Number.isInteger(form.duration) || form.duration<1 || form.duration>1440
     || typeof form.enabled!=="boolean" || !categories.includes(form.cat)) return json({},400);
+  if (form.id !== undefined && (typeof form.id !== "string" || form.id.length > 120)) return json({},400);
+  if (form.id && (!Number.isSafeInteger(form.version) || form.version < 0)) return json({},400);
   const existing=form.id && await db.prepare("SELECT item FROM catalog WHERE id=?").bind(form.id).first();
   if(form.id && !existing) return json({},404);
   const item=existing ? JSON.parse(existing.item) : {id:crypto.randomUUID(),kind:form.kind,home:form.kind==="home",itemsAr:[],itemsEn:[],descAr:"",descEn:"",img:form.kind==="home"?"assets/images/editorial/house-call.webp":"assets/images/editorial/groom.webp"};
@@ -66,7 +100,7 @@ export default {
           return new Response(null,{status:303,headers});
         }
         if(!request.headers.get("Content-Type")?.startsWith("application/json")) return json({},400);
-        const data=await request.json().catch(()=>null);
+        const data=await readSmallJson(request);
         const token=data?.credential;
         if(typeof token!=="string") return json({},400);
         const who=await identity(request,env,token);
@@ -79,7 +113,10 @@ export default {
       }
       if(path==="/admin/catalog" && request.method==="GET") return catalog(env.DB,true);
       if(path==="/admin/catalog" && request.method==="POST") return save(request,env.DB);
-      if((path==="/admin"||path==="/admin/") && request.method==="GET") return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+      if((path==="/admin"||path==="/admin/") && request.method==="GET") {
+        const scriptNonce = crypto.randomUUID();
+        return new Response(page.replace("SCRIPT_NONCE",scriptNonce), {headers:adminHeaders(scriptNonce)});
+      }
       return new Response(null,{status:404});
     }
     return env.ASSETS.fetch(request);

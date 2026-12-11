@@ -13,7 +13,7 @@
 <label id="category">القسم<select name="cat"><option value="hair">الشعر</option><option value="beard">الذقن</option><option value="haircare">عناية بالشعر</option><option value="skin">البشرة</option><option value="home">باقات منزلية</option></select></label>
 <label>السعر بالجنيه<input type="number" name="price" required min="0" max="1000000"></label><label>المدة بالدقائق<input type="number" name="duration" required min="1" max="1440"></label>
 <label><input type="checkbox" name="enabled"> متاحة للحجز</label><button>حفظ</button></form><output role="status" id="notice"></output><details id="install-help" hidden style="margin-top:1.25rem"><summary style="cursor:pointer;color:#efcc90">تثبيت تطبيق Gentle Room</summary><p id="install-guide"></p><button id="install-action" type="button" hidden>تثبيت التطبيق</button></details></main>
-<script>
+<script nonce="SCRIPT_NONCE">
 const by=id=>document.getElementById(id);
 const form=by('editor'), f=form.elements, select=by('selection'), kind=by('kind');
 let rows=[];
@@ -28,13 +28,14 @@ function options(id){
  if(id)select.value=id;
  edit();
 }
-async function load(id){const res=await fetch('/admin/catalog');if(!res.ok)throw Error();rows=await res.json();options(id)}
+async function load(id){const res=await fetch('/admin/catalog');if(res.status===403){location.replace('/admin');throw Error()}if(!res.ok)throw Error();rows=await res.json();options(id)}
 kind.onchange=()=>options();select.onchange=edit;
 form.onsubmit=async e=>{
  e.preventDefault();const id=select.value, row=rows.find(r=>r.id===id);
  const body={id,version:row?.version,kind:kind.value,nameAr:f.nameAr.value,nameEn:f.nameEn.value,price:f.price.valueAsNumber,duration:f.duration.valueAsNumber,cat:f.cat.value,enabled:f.enabled.checked};
  const button=form.querySelector('button');button.disabled=true;
  try{const res=await fetch('/admin/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(res.status===403){by('notice').textContent='انتهت جلسة الدخول. ';const login=document.createElement('a');login.href='/admin';login.textContent='سجّل الدخول مجددًا';login.style.color='inherit';by('notice').append(login);return}
  if(res.status===409){await load(id);by('notice').value='اتعدّلت الخدمة من جهاز تاني. راجع أحدث نسخة واحفظ تاني.';return}
  if(!res.ok)throw Error();await load((await res.json()).id);by('notice').value='تم الحفظ وتحديث قائمة الحجز.'}
  catch{by('notice').value='تعذّر تأكيد الحفظ. حدّث الصفحة وراجع البيانات.'}
