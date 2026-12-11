@@ -24,13 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="GENTLE ROOM">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#211a17">
-<script defer src="/booking-install.js"></script>
-<style>
-#booking-install {position:absolute;top:calc(var(--header-h) + 10px);inset-inline:12px;z-index:5;text-align:center;direction:rtl;pointer-events:none}
-#booking-install button,#booking-install p {pointer-events:auto}
-#booking-install button {min-height:44px;padding:7px 19px;border:1px solid #e8c895;border-radius:8px;background:#241c19;color:#ffe3af;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
-#booking-install p {width:fit-content;max-width:28rem;margin:5px auto;padding:6px 12px;border-radius:6px;background:#241c19;color:#fff4df;font-size:14px;line-height:1.6}
-</style>
+<script defer src="/assets/owner-app/install.js" data-public-booking></script>
 </head>
 <body>
 
@@ -72,10 +66,6 @@
 
 <!-- ================= HERO ================= -->
 <section class="booking-entry" id="home" data-mode="salon">
-  <div id="booking-install" hidden>
-    <button id="booking-install-button" type="button" aria-controls="booking-install-guide" aria-expanded="false">تثبيت تطبيق GENTLE ROOM</button>
-    <p id="booking-install-guide" hidden></p>
-  </div>
   <div class="session-photo" aria-hidden="true"><picture><source media="(max-width: 740px) and (orientation: portrait)" sizes="110vw" srcset="assets/images/hero/salon-mobile.webp 1440w, assets/images/hero/salon-mobile-3840.webp 3840w"><source class="desktop-scene" media="(min-width: 769px) and (orientation: landscape)" srcset="assets/images/hero/salon-mobile-3840.webp"><img id="bookingPhoto" alt="" fetchpriority="high" sizes="100vw" src="assets/images/hero/panorama/salon-atelier-960.webp" srcset="assets/images/hero/panorama/salon-atelier-960.webp 960w, assets/images/hero/panorama/salon-atelier-3840.webp 3840w"></picture></div>
   <div class="session-copy">
     <div class="session-brand" lang="en" dir="ltr">Gentle Room</div>
@@ -110,6 +100,11 @@
       <strong>GENTLE ROOM</strong>
       <p data-i18n="slogan">أناقتك تبدأ من هنا... أينما كنت.</p>
     </div>
+    <details id="install-help" hidden>
+      <summary style="cursor:pointer">تثبيت تطبيق GENTLE ROOM</summary>
+      <p id="install-guide"></p>
+      <button id="install-action" type="button" hidden>تثبيت التطبيق</button>
+    </details>
     <div class="footer-social" id="footerSocial"></div>
     <p class="footer-copy">© 2026 GENTLE ROOM — <span data-i18n="footerNote">جميع الحقوق محفوظة</span></p>
   </div>
