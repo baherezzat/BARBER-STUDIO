@@ -1,57 +1,126 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/assets/owner-app/manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/owner-app/icon-180.png">
-<meta name="theme-color" content="#211a17">
-<meta name="apple-mobile-web-app-title" content="Gentle Room">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<script defer src="/assets/owner-app/install.js"></script>
-<title>إدارة الخدمات · Gentle Room</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#211a17;color:#fff4df;font:17px/1.6 system-ui}main{max-width:700px;margin:auto;padding:24px 18px}header{display:flex;align-items:center;gap:14px;border-bottom:1px solid #79634c;padding-bottom:14px}header img{height:52px}small{color:#e5c693}h1{margin:0;font-size:25px}label{display:block;margin:12px 0}select,input,button{font:inherit;padding:10px;border-radius:6px}select,input:not([type=checkbox]){width:100%;background:#322821;color:white;border:1px solid #88755f}button{background:#eed2a6;color:#251a11;border:0;cursor:pointer}button:disabled{opacity:.6}form{border-top:1px solid #79634c;margin-top:18px}output{display:block;margin:12px 0;color:#eed2a6}</style>
-<style>.service-preview{display:flex;align-items:center;gap:16px;margin:16px 0;padding:12px;background:#322821;border:1px solid #79634c;border-radius:8px}.service-preview[hidden]{display:none}.service-preview img{width:clamp(84px,24vw,152px);aspect-ratio:4/3;object-fit:cover;border-radius:5px}.service-preview figcaption{min-width:0;overflow-wrap:anywhere}.service-preview p{margin:4px 0 0;color:#e5c693;font-size:.9rem}</style>
-<main><header><img src="/assets/icons/gentle-room.svg" alt=""><div><small>GENTLE ROOM</small><h1>إدارة الخدمات والأسعار</h1></div></header><form method="post" action="/admin/logout"><button>تسجيل الخروج</button></form>
-<label>نوع الحجز<select id="kind"><option value="home">زيارة منزلية</option><option value="groom">تجهيز العريس</option></select></label>
-<label>الخدمة أو الباقة<select id="selection"></select></label>
-<figure class="service-preview" id="service-preview" hidden>
-  <img id="service-photo" alt="" decoding="async">
-  <figcaption><strong id="service-title"></strong><p id="service-description"></p></figcaption>
-</figure>
-<form id="editor" hidden><label>الاسم بالعربي<input name="nameAr" maxlength="120" required></label><label>الاسم بالإنجليزي<input dir="ltr" name="nameEn" maxlength="120" required></label>
-<label id="category">القسم<select name="cat"><option value="hair">الشعر</option><option value="beard">الذقن</option><option value="haircare">عناية بالشعر</option><option value="skin">البشرة</option><option value="nails">العناية بالأظافر</option><option value="home">باقات منزلية</option></select></label>
-<label>السعر بالجنيه<input type="number" name="price" required min="0" max="1000000"></label><label>المدة بالدقائق<input type="number" name="duration" required min="1" max="1440"></label>
-<label><input type="checkbox" name="enabled"> متاحة للحجز</label><button>حفظ</button></form><output role="status" id="notice"></output><details id="install-help" hidden style="margin-top:1.25rem"><summary style="cursor:pointer;color:#efcc90">تثبيت تطبيق Gentle Room</summary><p id="install-guide"></p><button id="install-action" type="button" hidden>تثبيت التطبيق</button></details></main>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="/assets/owner-app/manifest.webmanifest"><link rel="apple-touch-icon" href="/assets/owner-app/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><script defer src="/assets/owner-app/install.js"></script><title>GENTLE ROOM | إدارة الموقع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ee;color:#30231d;font:15px/1.65 Tahoma,Arial,sans-serif}header,.tools,.row,nav,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#251d19;color:#eed5ad;padding:17px 5%;justify-content:space-between}header b{font:21px Georgia;letter-spacing:3px}a{color:inherit}header button{background:transparent;color:white;border-color:#776453}main{width:min(1060px,92%);margin:auto;padding-bottom:140px}
+button,input,textarea,select,.upload{font:inherit;border:1px solid #d7cec2;border-radius:8px;background:white;color:inherit;padding:9px 13px;max-width:100%}button,.upload{cursor:pointer;font-weight:bold}button:hover,.upload:hover{border-color:#9d7440}button:disabled{opacity:.45;cursor:default}button.active,.solid{color:white;background:#39291f;border-color:#39291f}.gold{background:#ecc68a;color:#251d19;border-color:#ecc68a}nav{padding:18px 0;border-bottom:1px solid #dbd2c8;gap:6px}nav button{background:transparent;border-color:transparent;padding:8px 11px}h1{font-size:26px;margin:20px 0 4px}h2{font-size:18px}p{margin:0 0 17px;color:#716455}.box,details{background:white;border:1px solid #e7ded1;border-radius:13px;margin:12px 0;padding:18px}summary{cursor:pointer;font-weight:bold;list-style:none;display:flex;align-items:center;gap:12px}summary:after{content:'＋';margin-right:auto;color:#986933}details[open]>summary:after{content:'−'}summary img,.thumb{width:64px;height:62px;border-radius:8px;object-fit:cover;background:#382921}summary small,small{font-weight:400;display:block;color:#75634e}summary span{overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}label{font-weight:600;font-size:14px;min-width:0;overflow-wrap:anywhere}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin-top:5px;background:#fdfcf9;font-weight:400;font-size:16px}textarea{resize:vertical;min-height:90px}input[type=color]{height:50px;padding:4px}input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#78542f}.check{background:#f5f1ea;padding:10px;border-radius:7px}.danger{color:#9d3434;margin-inline-start:auto}.actions{border-top:1px solid #eee3d7;margin-top:16px;padding-top:12px}.thumb{width:120px;height:85px;object-fit:contain}.tools{position:fixed;bottom:0;left:0;right:0;padding:14px max(4%,(100% - 1060px)/2) calc(14px + env(safe-area-inset-bottom));background:#241c18;color:#fff;z-index:5}.tools span{flex:1;color:#f3d6aa}#msg{padding:12px;background:#fff1ce;color:#673908;border-radius:8px;position:sticky;top:4px;z-index:4;box-shadow:0 3px 12px #0001}#msg:empty{display:none}.row{margin:10px 0}.row strong{flex:1}.upload input{display:none!important}aside{background:#f4e5c9;padding:12px;border-radius:8px;margin:12px 0}button:focus-visible,input:focus,textarea:focus{outline:2px solid #b08856} [hidden]{display:none!important}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.tools span{flex-basis:100%;font-size:13px}.tools button{flex:1;padding:8px}.box,details{padding:12px}header b{font-size:16px}header{font-size:13px}nav button{font-size:14px;padding:6px 8px}summary img{width:54px;height:54px}.actions button{font-size:13px;padding:8px}.thumb{width:87px}.row{gap:7px}main{padding-bottom:175px}}
+</style>
+<header><b dir="ltr">GENTLE ROOM</b><a href="/" target="_blank" rel="noopener">فتح الموقع ↗</a><form action="/admin/logout" method="post"><button>خروج</button></form></header>
+<main><nav></nav><div id="msg" role="alert"></div><section>جارٍ تحميل إعدادات الموقع…</section><details id="install-help" hidden><summary>تثبيت تطبيق الإدارة</summary><p id="install-guide"></p><button id="install-action" type="button" hidden>تثبيت التطبيق</button></details></main>
+<div class="tools"><span id="state" role="status"></span><button id="undo">تراجع</button><button id="preview">معاينة</button><button class="gold" id="publish">نشر التعديلات</button></div>
 <script nonce="SCRIPT_NONCE">
-const by=id=>document.getElementById(id);
-const form=by('editor'), f=form.elements, select=by('selection'), kind=by('kind');
-let rows=[];
-function edit(){
- const row=rows.find(r=>r.id===select.value);
- for(const field of ['nameAr','nameEn','price','duration']) f[field].value=row?.[field]??'';
- f.cat.value=row?.cat||'home'; f.enabled.checked=row?.enabled??true;
- const showPhoto = row?.kind === 'home' && /^assets\/images\/[a-z0-9/_-]+\.(?:webp|jpg)$/i.test(row.img);
- by('service-preview').hidden = !showPhoto;
- if (showPhoto) {
-   by('service-photo').src = '/' + row.img;
-   by('service-title').textContent = row.nameAr;
-   by('service-description').textContent = row.descAr || '';
+"use strict";
+const $=s=>document.querySelector(s),el=(tag,p={},parent)=>{const n=document.createElement(tag);Object.assign(n,p);parent?.append(n);return n},txt=(p,t,v)=>el(t,{textContent:v},p),btn=(p,v,f,c="")=>el("button",{textContent:v,onclick:f,className:c},p),div=(p,c="")=>el("div",{className:c},p),box=p=>div(p,"box"),grid=p=>div(p,"grid"),root=$("section"),msg=v=>$("#msg").textContent=v;
+let site,live,version,historyList,tab=0,dirty=false,busy=false,previewWindow,previewSite;
+const tabs=["الزيارات المنزلية","باقات العريس","الهوية والصور","التواصل","مواعيد الحجز","المناطق والرسوم","القصات","الأسئلة الشائعة","نصوص الموقع","سجل النشر"];
+const cats={hair:"الشعر",beard:"الدقن",skin:"البشرة",haircare:"العناية بالشعر",home:"زيارة منزلية",nails:"الأظافر"};
+const titles={home:"الزيارات المنزلية",groom:"تجهيز العريس",salon:"صورة الصالون",logo:"الشعار",services:"قائمة الأسعار",haircuts:"معرض القصات",contact:"بيانات التواصل","booking-faq":"الأسئلة الشائعة"};
+function status(){
+ $("#state").textContent=busy?"جارٍ التنفيذ…":dirty?"مسودة مؤقتة · انشر قبل الإغلاق · نسخة "+version:"النسخة المنشورة "+version;
+ $("#publish").disabled=$("#undo").disabled=busy||!dirty;$("#preview").disabled=busy||!site;
+ root.inert=busy;$("nav").inert=busy;
+}
+function change(){dirty=true;msg("");status()}
+async function api(path,body){
+ const r=await fetch("/admin/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":body instanceof Blob?"image/jpeg":"application/json"},body:body instanceof Blob?body:JSON.stringify(body)});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(data.error||({403:"انتهت الجلسة. افتح لوحة الإدارة في تبويب آخر وسجّل الدخول ثم أعد المحاولة هنا.",409:"نُشرت نسخة أحدث. افتح الموقع في تبويب آخر وراجعها قبل إعادة تطبيق تعديلاتك.",413:"الصورة كبيرة جدًا."}[r.status]||"تعذر إتمام العملية، حاول مجددًا."));
+ return data
+}
+async function run(fn){if(busy)return;busy=true;msg("");status();try{await fn()}catch(e){msg(e.message)}finally{busy=false;status()}}
+function field(p,o,k,label,type="text",options){
+ const w=el("label",{textContent:label},p),a=type==="check",lines=type==="lines";
+ const n=el(options?"select":lines||type==="area"?"textarea":"input",{dir:"auto"},w);
+ if(options)for(const [v,name] of Object.entries(options))n.add(new Option(name,v));
+ else if(n.tagName==="INPUT")n.type=a?"checkbox":type;
+ if(a){w.className="check";n.checked=o[k];w.prepend(n)}
+ else {n.value=lines?o[k].join("\n"):o[k];if(type==="number")n.min=0;if(type==="url"||type==="tel")n.dir="ltr"}
+ n.oninput=()=>{o[k]=a?n.checked:lines?n.value.split("\n").map(v=>v.trim()).filter(Boolean):type==="number"?n.valueAsNumber:n.value;change()};
+ return n
+}
+function pair(p,o,key,label,kind="text"){
+ const g=grid(p);for(const l of ["ar","en"])field(g,o,key?key+(l==="ar"?"Ar":"En"):l,label+(l==="ar"?" بالعربي":" بالإنجليزي"),kind)
+}
+function image(p,o,k){
+ const r=div(p,"row"),im=el("img",{src:o[k],className:"thumb",alt:"الصورة الحالية"},r),w=el("label",{className:"upload",textContent:"رفع صورة"},r);
+ txt(p,"small","تُرفع الصورة فورًا برابط عام. استخدم صورًا مخصصة للنشر فقط.");const input=el("input",{type:"file",accept:"image/jpeg,image/png,image/webp"},w);
+ input.onchange=()=>run(async()=>{
+ const file=input.files[0];input.value="";if(!file)return;
+ if(file.size>16000000)throw Error("اختر صورة أصغر من 16 ميجابايت");
+ const b=await createImageBitmap(file),c=document.createElement("canvas"),ctx=c.getContext("2d");
+ let scale=Math.min(1,1800/Math.max(b.width,b.height)),blob;
+ do{c.width=Math.max(1,Math.round(b.width*scale));c.height=Math.max(1,Math.round(b.height*scale));ctx.fillStyle="#241b18";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(b,0,0,c.width,c.height);blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.86));scale*=.78}while(blob.size>840000);
+ b.close();const result=await api("photo",blob);im.src=o[k]=result.url;const thumb=p.closest("details")?.querySelector("summary img");if(thumb)thumb.src=o[k];change()
+ })
+}
+function collection(arr,label,create,form,filter=()=>true){
+ const list=arr.filter(filter),bar=div(root,"row");txt(bar,"strong",list.length+" عنصر");
+ btn(bar,"＋ إضافة "+label,()=>{const x=create();arr.push(x);change();render(x)},"solid");
+ list.forEach((x,i)=>{
+ const d=el("details",{open:x===focusItem},root),s=el("summary",{},d);
+ if(x.img)el("img",{src:x.img,alt:"",loading:"lazy"},s);
+ const title=el("span",{},s);
+ function update(){title.textContent=x.nameAr||x.qAr||x.noteAr||label+" جديد";if(x.price!=null)txt(title,"small",x.price+" ج.م  ·  "+x.duration+" دقيقة  ·  "+(x.enabled?"ظاهر":"مخفي"));if(x.fee!=null)txt(title,"small",x.fee+" ج.م")}
+ update();d.addEventListener("input",update);form(d,x);
+ const actions=div(d,"actions");for(const delta of [-1,1])btn(actions,delta===1?"↓ لأسفل":"↑ لأعلى",()=>{const a=arr.indexOf(x),b=arr.indexOf(list[i+delta]);[arr[a],arr[b]]=[arr[b],arr[a]];change();render(x)}).disabled=!list[i+delta];
+ btn(actions,"إزالة",()=>{if(confirm("إزالة العنصر من المسودة؟ لن يتغير الموقع حتى النشر.")){arr.splice(arr.indexOf(x),1);change();render()}},"danger");
+ if(x===focusItem)requestAnimationFrame(()=>d.scrollIntoView({block:"center"}))
+ })
+}
+let focusItem;
+const blank=()=>({nameAr:"",nameEn:"",descAr:"",descEn:"",img:"assets/images/editorial/house-call.webp"});
+function names(d,x){image(d,x,"img");pair(d,x,"name","الاسم");pair(d,x,"desc","الوصف","area")}
+function schedule(){
+ const b=box(root);pair(b,site.workingHours,"","المواعيد المعروضة للزوار");
+ txt(b,"h2","أيام استقبال الطلبات");const days=div(b,"row");
+ ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"].forEach((v,i)=>{const n=field(days,{yes:site.workingDays.includes(i)},"yes",v,"check");n.oninput=()=>{site.workingDays=site.workingDays.filter(d=>d!==i);if(n.checked)site.workingDays.push(i);change()}});
+ const g=grid(b);field(g,site,"bookingNoticeMinutes","أقل مهلة قبل الموعد بالدقائق","number");field(g,site,"maxAdvanceDays","الحجز مقدمًا بالأيام","number");
+ for(const k of ["timeSlots","closed"]){
+ const times=k==="timeSlots",area=box(root);txt(area,"h2",times?"المواعيد المتاحة كل يوم":"إجازات استثنائية");
+ const tools=div(area,"row"),input=el("input",{type:times?"time":"date"},tools);input.style.width="auto";
+ btn(tools,"إضافة",()=>{let v=input.value;if(!v)return;if(times){let [h,m]=v.split(":");v=String(+h%12||12).padStart(2,"0")+":"+m+(+h>=12?" PM":" AM")}if(site[k].includes(v))return;site[k].push(v);const mins=x=>(+x.slice(0,2)%12+(x.endsWith("PM")?12:0))*60+Number(x.slice(3,5));site[k].sort(times?(a,b)=>mins(a)-mins(b):undefined);change();render()});
+ const r=div(area,"row");for(const val of site[k])btn(r,val+" ×",()=>{site[k]=site[k].filter(x=>x!==val);change();render()}).dir="ltr";
  }
- by('category').hidden=kind.value==='groom'; form.hidden=false;
 }
-function options(id){
- select.replaceChildren(...rows.filter(r=>r.kind===kind.value).map(r=>new Option(r.nameAr+(r.enabled?'':' (موقوفة)'),r.id)),new Option('＋ إضافة خدمة أو باقة',''));
- if(id)select.value=id;
- edit();
+function render(focus){
+ focusItem=focus;root.replaceChildren();$("nav").replaceChildren();tabs.forEach((t,i)=>btn($("nav"),t,()=>{tab=i;render();scrollTo(0,0)},i===tab?"active":""));
+ txt(root,"h1",tabs[tab]);
+ if(site.whatsapp==="201012345678")btn(root,"رقم واتساب تجريبي · راجع بيانات التواصل قبل استقبال الحجوزات",()=>{tab=3;render()});
+ if(tab<=1){
+ const kind=tab?"groom":"home";txt(root,"p","افتح أي عنصر للتعديل أو تغيير صورته. استخدم الأسهم لترتيب ظهوره.");
+ field(div(root,"row"),site.visible,kind,"استقبال حجوزات "+titles[kind],"check");
+ collection(site.catalog,tab?"باقة":"خدمة",()=>({...blank(),id:crypto.randomUUID(),kind,home:!tab,cat:"hair",price:0,duration:30,enabled:true,itemsAr:[],itemsEn:[],img:tab?"assets/images/editorial/groom.webp":"assets/images/editorial/house-call.webp"}),(d,x)=>{
+ names(d,x);const g=grid(d);field(g,x,"price","السعر بالجنيه","number");field(g,x,"duration","المدة بالدقائق","number");if(!tab)field(g,x,"cat","القسم","text",cats);field(g,x,"enabled","إظهار للعميل","check");if(tab)pair(d,x,"items","مكونات الباقة، بند في كل سطر","lines")
+ },x=>x.kind===kind)
+ }else if(tab===2){
+ const b=box(root);pair(b,site.title,"","عنوان المتصفح");for(const key of ["brandName","brandSub","bkTitle","bookHome","bookGroom","slogan"]){const g=grid(b);for(const l of ["ar","en"])field(g,site.words[l],key,({brandName:"اسم الصالون",brandSub:"تحت الاسم",bkTitle:"العنوان الرئيسي",bookHome:"زر الزيارة",bookGroom:"زر العريس",slogan:"الشعار النصي"})[key]+(l==="ar"?" · عربي":" · EN"))}
+ const colors=grid(b);for(const [k,v] of Object.entries({gold:"لون التمييز",bg:"الخلفية",button:"أزرار الحجز"}))field(colors,site.colors,k,v,"color");
+ txt(b,"h2","الأقسام الظاهرة");const checks=div(b,"row");for(const k of Object.keys(site.visible))field(checks,site.visible,k,titles[k],"check");
+ const photos=grid(root);for(const k of Object.keys(site.images)){const card=box(photos);txt(card,"strong",titles[k]);image(card,site.images,k)}
+ }else if(tab===3){
+ const b=box(root),g=grid(b);field(g,site,"phone","رقم الاتصال","tel");field(g,site,"whatsapp","واتساب بكود البلد من غير +","tel");
+ pair(b,site.address,"","العنوان");pair(b,site.areas,"","نطاق الخدمة");txt(b,"p","اترك الرابط فارغًا لإخفائه.");const links=grid(b);for(const k of Object.keys(site.social))field(links,site.social,k,k==="maps"?"خرائط جوجل":k,"url")
+ }else if(tab===4)schedule();
+ else if(tab===5){
+ field(box(root),site,"gov","المحافظات والمدن، اسم في كل سطر","lines");
+ collection(site.transportFees,"منطقة",()=>({key:crypto.randomUUID(),fee:0,noteAr:"",noteEn:"",confirm:false}),(d,x)=>{pair(d,x,"note","اسم المنطقة");field(d,x,"fee","رسوم الانتقال بالجنيه","number");field(div(d,"row"),x,"confirm","الرسوم تحتاج تأكيد","check")})
+ }else if(tab===6)collection(site.haircuts,"قصة",()=>({...blank(),slug:crypto.randomUUID()}),names);
+ else if(tab===7)collection(site.faq,"سؤال",()=>({qAr:"",qEn:"",aAr:"",aEn:""}),(d,x)=>{pair(d,x,"q","السؤال");pair(d,x,"a","الإجابة","area")});
+ else if(tab===8){
+ txt(root,"p","عدّل عناوين الموقع وأزراره ونصوص خطوات الحجز ورسالة واتساب.");const search=el("input",{type:"search",placeholder:"ابحث في النصوص بالعربي أو الإنجليزي"},root),b=box(root);
+ for(const k of Object.keys(site.words.ar)){const g=grid(b);for(const l of ["ar","en"])field(g,site.words[l],k,l==="ar"?"عربي":"English",site.words[l][k].length>50?"area":"text")}
+ search.oninput=()=>{for(const g of b.children)g.hidden=![...g.querySelectorAll("input,textarea")].some(n=>n.value.toLowerCase().includes(search.value.toLowerCase()))}
+ }else{
+ txt(root,"p","نحتفظ بآخر ٢٠ نسخة. الاسترجاع يفتح نسخة للتعديل والمعاينة قبل نشرها.");
+ if(!historyList.length)txt(box(root),"strong","النسخة الأصلية · لم تُنشر تعديلات من اللوحة بعد");
+ for(const h of historyList){const r=div(box(root),"row");txt(r,"strong","نسخة "+h.id+" · "+new Date(h.created.replace(" ","T")+"Z").toLocaleString("ar-EG"));btn(r,h.id===version?"الحالية":"استرجاع كمسودة",()=>run(async()=>{if(dirty&&!confirm("استبدال المسودة الحالية؟"))return;site=(await api("version/"+h.id)).site;tab=0;change();render();msg("تم الاسترجاع كمسودة. راجعها ثم انشرها.")})).disabled=h.id===version}
+ }
+ status()
 }
-async function load(id){const res=await fetch('/admin/catalog');if(res.status===403){location.replace('/admin');throw Error()}if(!res.ok)throw Error();rows=await res.json();options(id)}
-kind.onchange=()=>options();select.onchange=edit;
-form.onsubmit=async e=>{
- e.preventDefault();const id=select.value, row=rows.find(r=>r.id===id);
- const body={id,version:row?.version,kind:kind.value,nameAr:f.nameAr.value,nameEn:f.nameEn.value,price:f.price.valueAsNumber,duration:f.duration.valueAsNumber,cat:f.cat.value,enabled:f.enabled.checked};
- const button=form.querySelector('button');button.disabled=true;
- try{const res=await fetch('/admin/catalog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(res.status===403){by('notice').textContent='انتهت جلسة الدخول. ';const login=document.createElement('a');login.href='/admin';login.textContent='سجّل الدخول مجددًا';login.style.color='inherit';by('notice').append(login);return}
- if(res.status===409){await load(id);by('notice').value='اتعدّلت الخدمة من جهاز تاني. راجع أحدث نسخة واحفظ تاني.';return}
- if(!res.ok)throw Error();await load((await res.json()).id);by('notice').value='تم الحفظ وتحديث قائمة الحجز.'}
- catch{by('notice').value='تعذّر تأكيد الحفظ. حدّث الصفحة وراجع البيانات.'}
- finally{button.disabled=false}
-};
-load().catch(()=>by('notice').value='تعذّر تحميل القائمة. أعد تسجيل الدخول وحدّث الصفحة.');
+async function load(){const data=await api("site");version=data.version;site=data.site;live=structuredClone(site);historyList=data.history;dirty=false;render()}
+$("#undo").onclick=()=>{if(confirm("إلغاء كل التعديلات غير المنشورة؟")){site=structuredClone(live);dirty=false;msg("");render()}};
+$("#publish").onclick=()=>run(async()=>{if(!confirm("نشر التعديلات على الموقع الآن؟"))return;const result=await api("publish",{site,version});version=result.version;dirty=false;live=structuredClone(site);await load();msg("تم النشر بنجاح · النسخة "+version)});
+$("#preview").onclick=()=>run(async()=>{const win=window.open("about:blank","_blank");if(!win)throw Error("اسمح بفتح نافذة المعاينة.");try{previewSite=await api("preview",{site,version});previewWindow=win;win.location.replace("/?studio-preview")}catch(e){win.close();throw e}});
+addEventListener("message",e=>{if(e.origin===location.origin&&e.source===previewWindow&&e.data==="preview-ready")previewWindow.postMessage({studio:previewSite},location.origin)});
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+run(load);
 </script></html>

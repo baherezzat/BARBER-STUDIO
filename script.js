@@ -265,7 +265,7 @@ function renderHaircuts() {
     const name = LANG==="ar" ? h.nameAr : h.nameEn;
     const desc = LANG==="ar" ? h.descAr : h.descEn;
     return `<figure class="haircut-item">
-      <img src="assets/images/haircuts/${h.slug}.webp" alt="${esc(name)} — ${esc(h.nameEn)}" loading="lazy" data-fallback>
+      <img src="${esc(h.img)}" alt="${esc(name)} — ${esc(h.nameEn)}" loading="lazy" data-fallback>
       <figcaption class="haircut-info">
         <h3>${esc(name)}${LANG==="ar" ? ` <small lang="en" dir="ltr">${esc(h.nameEn)}</small>` : ""}</h3>
         <p>${esc(desc)}</p>
@@ -285,7 +285,7 @@ function renderGroom() {
       <figure><img src="${esc(p.img)}" alt="${esc(name)}" loading="lazy" width="700" height="900" data-fallback></figure>
       <div class="groom-body">
         <h3 class="groom-name">${esc(name)}</h3>
-        <p class="groom-price">${money(p.price)} <small>${t("perPerson")}</small></p>
+        <p class="groom-price">${money(p.price)} <small>${t("perPerson")} · ${p.duration} ${t("minAbbrev")}</small><small style="display:block">${esc(LANG==="ar"?p.descAr:p.descEn)} ${esc((LANG==="ar"?p.itemsAr:p.itemsEn).join(" · "))}</small></p>
         <ul>${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
         <button class="btn ${p.featured?"btn-gold":"btn-outline"} btn-block" data-book-groom="${esc(p.id)}">${t("groomBook")}</button>
       </div>
@@ -346,7 +346,7 @@ function renderContact() {
   const L = I18N[LANG].contactLabels;
   const cards = [
     { icon:ICONS.phone, h:L.phone, body:`<a href="tel:${CONFIG.phone}">${CONFIG.phone}</a>` },
-    { icon:ICONS.wa, h:L.whatsApp, body:`<a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${CONFIG.whatsapp}</a>` },
+    { icon:ICONS.wa, h:L.whatsapp, body:`<a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener">${CONFIG.whatsapp}</a>` },
     { icon:ICONS.pin, h:L.address, body:`<p>${esc(LANG==="ar"?CONFIG.address.ar:CONFIG.address.en)}</p>` },
     { icon:ICONS.clock, h:L.hours, body:`<p>${esc(LANG==="ar"?CONFIG.workingHours.ar:CONFIG.workingHours.en)}</p>` },
     { icon:ICONS.map, h:L.areas, body:`<p>${esc(LANG==="ar"?CONFIG.areas.ar:CONFIG.areas.en)}</p>` },
@@ -357,13 +357,14 @@ function renderContact() {
       ${c.h===L.phone ? `<a class="btn btn-outline" style="margin-top:.8rem;padding:.4rem 1rem;font-size:.85rem" href="tel:${CONFIG.phone}">${L.call}</a>` : ""}
     </div>`).join("");
 
+  document.querySelectorAll('#contactGrid a[href=""]').forEach(a=>a.remove());
   const social = [
     { url: CONFIG.social.facebook, label:"Facebook", svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.9.3-1.6 1.7-1.6h1.5V4.2c-.7-.1-1.5-.2-2.3-.2-2.3 0-3.8 1.4-3.8 3.9v2h-2.6V13H9v8h4.5Z"/></svg>' },
     { url: CONFIG.social.instagram, label:"Instagram", svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>' },
     { url: CONFIG.social.tiktok, label:"TikTok", svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.1 1.8 3.5 4 3.7v3c-1.6 0-3-.5-4-1.3v6.6a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.9 2.9 0 1 0 2 2.7V3h2.9Z"/></svg>' },
     { url: CONFIG.social.maps, label:"Google Maps", svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>' }
   ];
-  document.getElementById("footerSocial").innerHTML = social.map(s =>
+  document.getElementById("footerSocial").innerHTML = social.filter(s=>s.url).map(s =>
     `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.label}">${s.svg}</a>`).join("");
 
   document.getElementById("mobileWhatsApp").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(LANG==="ar"?"مرحبًا، أرغب في الاستفسار عن حجز موعد.":"Hello, I'd like to ask about booking an appointment.")}`;
@@ -392,6 +393,7 @@ async function openBooking(opts = {}) {
     await initializeCatalog();
     if (!catalogLoaded) { alert(LANG==="ar" ? "تعذّر تحميل الأسعار. حاول مرة أخرى." : "Please retry loading prices."); return; }
   }
+  if(!allowed(opts.type||"home")&&!(!opts.type&&allowed("groom")))return;
   if (opts.type && !["home", "groom"].includes(opts.type)) return;
   if (opts.type || opts.groomId) chooseBookingType(opts.groomId ? "groom" : opts.type);
   if (opts.serviceId) { Booking.services = { [opts.serviceId]: 1 }; }
@@ -400,7 +402,7 @@ async function openBooking(opts = {}) {
   }
   if (opts.groomId) { Booking.type = "groom"; Booking.groomPackage = opts.groomId; }
   if (opts.step) Booking.step = opts.step;
-  if (!Booking.calCursor) Booking.calCursor = new Date();
+  if (!Booking.calCursor) Booking.calCursor = cairoNow();
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
@@ -446,7 +448,7 @@ function renderBooking() {
     const types = [
       { key:"home", label:t("typeHome") },
       { key:"groom", label:t("typeGroom") }
-    ];
+    ].filter(x=>allowed(x.key));
     body.innerHTML = `<div class="bk-types">${types.map(tp =>
       `<button class="bk-type ${Booking.type===tp.key?"selected":""}" data-bk-type="${tp.key}">
         ${TYPE_ICON[tp.key]}<span>${esc(tp.label)}</span></button>`).join("")}</div>${err}`;
@@ -477,7 +479,7 @@ function renderBooking() {
           const qty = Booking.services[s.id] || 0;
           return `<div class="bk-svc">
             <img src="${esc(s.img)}" alt="${esc(name)}" data-fallback>
-            <div class="bk-svc-info"><strong>${esc(name)}</strong>${s.cat === "home" ? `<small style="display:block">${esc(LANG === "ar" ? s.descAr : s.descEn)}</small>` : ""}<small>${money(s.price)} · ${esc(s.duration)} ${t("minAbbrev")}</small></div>
+            <div class="bk-svc-info"><strong>${esc(name)}</strong>${(s.descAr || s.descEn) ? `<small style="display:block">${esc(LANG === "ar" ? s.descAr : s.descEn)}</small>` : ""}<small>${money(s.price)} · ${esc(s.duration)} ${t("minAbbrev")}</small></div>
             <div class="qty">
               <button data-qty="${esc(s.id)}|-1" aria-label="minus">−</button>
               <span>${qty}</span>
@@ -494,6 +496,7 @@ function renderBooking() {
         <select id="visitHaircut"><option value="">${t("decideDuringVisit")}</option>${options}</select></div>`;
     }
     body.innerHTML = html + err;
+    const banner=body.querySelector(".booking-scene img");if(banner&&customImage(Booking.type)){banner.removeAttribute("srcset");banner.src=CONFIG.images[Booking.type]}
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
       <button class="btn btn-gold" data-bk-next>${t("next")}</button>`;
   }
@@ -518,7 +521,7 @@ function renderBooking() {
         <div class="bk-field"><label>${t("governorate")}</label>
           <select id="fGov" data-cust="gov">
             <option value="">—</option>
-            ${["الجيزة","القاهرة","القليوبية","الإسكندرية","السادس من أكتوبر","الشيخ زايد","أخرى"].map(g=>`<option ${c.gov===g?"selected":""}>${g}</option>`).join("")}
+            ${(CONFIG.gov||["الجيزة","القاهرة","القليوبية","الإسكندرية","السادس من أكتوبر","الشيخ زايد","أخرى"]).map(g=>`<option ${c.gov===g?"selected":""}>${g}</option>`).join("")}
           </select></div>
         <div class="bk-field"><label>${t("region")}</label>
           <select id="fRegion" data-cust="region">
@@ -574,12 +577,26 @@ function renderBooking() {
 }
 
 /* ---- calendar ---- */
+function cairoNow(){
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(p=>[p.type,+p.value]));
+ return new Date(v.year,v.month-1,v.day,v.hour,v.minute);
+}
+function stillAvailable(){
+ const d=Booking.date,now=cairoNow(),limit=new Date(now);
+ limit.setDate(limit.getDate()+CONFIG.maxAdvanceDays);
+ if(!d||d>limit||!CONFIG.workingDays.includes(d.getDay())||!CONFIG.timeSlots.includes(Booking.time))return false;
+ const day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ const slot=parseSlotTime(Booking.time),date=new Date(d);
+ date.setHours(slot.h,slot.min,0,0);
+ return !CONFIG.closed.includes(day)&&date.getTime()>now.getTime()+CONFIG.bookingNoticeMinutes*60000;
+}
 function renderCalendar() {
   const wrap = document.getElementById("calWrap");
   if (!wrap) return;
-  if (!Booking.calCursor) Booking.calCursor = new Date();
+  if (!Booking.calCursor) Booking.calCursor = cairoNow();
   const cur = new Date(Booking.calCursor.getFullYear(), Booking.calCursor.getMonth(), 1);
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = cairoNow(); today.setHours(0,0,0,0);
   const y = cur.getFullYear(), m = cur.getMonth();
   const monthName = cur.toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-GB", {month: "long", year: "numeric"});
   const dows = [t("sunday"),t("monday"),t("tuesday"),t("wednesday"),t("thursday"),t("friday"),t("saturday")];
@@ -594,7 +611,7 @@ function renderCalendar() {
   const maxDate = new Date(today); maxDate.setDate(maxDate.getDate() + CONFIG.maxAdvanceDays);
   for (let d=1; d<=daysIn; d++) {
     const date = new Date(y,m,d);
-    const disabled = date < today || date > maxDate || !CONFIG.workingDays.includes(date.getDay());
+    const disabled = date < today || date > maxDate || !CONFIG.workingDays.includes(date.getDay()) || CONFIG.closed?.includes([date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-"));
     const sel = Booking.date && date.getTime()===Booking.date.getTime();
     html += `<button class="cal-day ${sel?"selected":""}" data-cal-day="${y}-${m}-${d}" ${disabled?"disabled":""}>${d}</button>`;
   }
@@ -613,11 +630,11 @@ function parseSlotTime(slot) {
 function renderSlots() {
   const wrap = document.getElementById("slotsWrap");
   if (!wrap) return;
-  const now = new Date();
+  const now = cairoNow();
   const isToday = Booking.date && Booking.date.toDateString() === now.toDateString();
   wrap.innerHTML = CONFIG.timeSlots.map(slot => {
     let disabled = !Booking.date;
-    if (Booking.date && isToday) {
+    if (Booking.date) {
       const tt = parseSlotTime(slot);
       const slotDate = new Date(Booking.date); slotDate.setHours(tt.h, tt.min, 0, 0);
       const lead = new Date(now.getTime() + CONFIG.bookingNoticeMinutes*60000);
@@ -710,6 +727,7 @@ async function showBookingPhoto(mode) {
   const url = width => `assets/images/hero/panorama/${bookingScenes[mode]}-${width}.webp`;
   next.srcset = [960, 3840].map(width => `${url(width)} ${width}w`).join(", ");
   next.src = url(960);
+  customPicture(nextFrame,mode);
   try { await next.decode(); } catch { return; }
   if (request !== sceneRequest) return;
   entry.dataset.mode = mode;
@@ -735,7 +753,7 @@ for (const button of document.querySelectorAll(".session-modes button")) {
 const hero = document.querySelector(".booking-entry");
 setInterval(() => {
   if (document.hidden || modal.classList.contains("open") || hero.getBoundingClientRect().bottom <= 0) return;
-  const modes = Object.keys(bookingScenes);
+  const modes = Object.keys(bookingScenes).filter(k=>k==="salon"||allowed(k));
   showBookingPhoto(modes[(modes.indexOf(hero.dataset.mode) + 1) % modes.length]);
 }, 3000);
 
@@ -761,7 +779,7 @@ document.addEventListener("click", async (e) => {
   if (q("[data-close-booking]")) { closeBooking(); return; }
   if (q("[data-book-cut]")) {
     const slug = q("[data-book-cut]").dataset.bookCut;
-    openBooking({ type:"home", cutSlug:slug, serviceId:"homesingle", step:2 });
+    openBooking({ type:"home", cutSlug:slug, serviceId:CONFIG.services.find(s=>s.cat==="hair")?.id, step:2 });
     return;
   }
   if (q("[data-book-groom]")) {
@@ -855,13 +873,20 @@ document.addEventListener("click", async (e) => {
       if (Booking.groomPackage && !getGroom(Booking.groomPackage)) {
         Booking.groomPackage = null; removed = true;
       }
+      if(!removed&&!stillAvailable()){
+        Booking.step=3;Booking.time=null;Booking.date=null;renderBooking();
+        setErr(LANG==="ar"?"الموعد لم يعد متاحًا. اختار موعدًا آخر.":"Please choose another time.");return;
+      }
+      if(!removed&&!CONFIG.transportFees.some(f=>f.key===Booking.customer.region)){
+        Booking.step=4;Booking.customer.region="";renderBooking();setErr(t("errAddress"));return;
+      }
       if (removed || previous !== buildWaMessage()) {
         if (removed) Booking.step = 2;
         renderBooking();
         alert(LANG === "ar" ? "تم تحديث الخدمات. راجع اختيارك والإجمالي قبل الإرسال." : "The menu has changed. Review your selection and total before sending.");
         return;
       }
-      location.assign("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(buildWaMessage()));
+      if(isPreview){alert(buildWaMessage());return} location.assign("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(buildWaMessage()));
     } catch {
       alert(LANG === "ar" ? "تعذّر التحقق من السعر. حاول مرة أخرى." : "Could not verify prices. Please retry.");
     } finally { button.disabled = false; }
@@ -924,6 +949,7 @@ function applyI18n() {
     if (typeof v === "string") el.textContent = v;
   });
   renderFilters(); renderServices(); renderHaircuts();
+  if(CONFIG.words)decorate();
   renderContact();
   renderFaq();
   if (modal.classList.contains("open")) renderBooking();
@@ -935,13 +961,54 @@ document.getElementById("langToggle").addEventListener("click", () => {
 });
 
 /* ---------- init ---------- */
-async function loadCatalog() {
-  const response = await fetch("/api/catalog", {cache:"no-store"});
-  if (!response.ok) throw new Error("Catalog unavailable");
-  const rows = await response.json();
-  CONFIG.services = rows.filter(row => row.kind === "home");
-  CONFIG.groomPackages = rows.filter(row => row.kind === "groom");
+const isPreview=location.search==="?studio-preview"&&!!window.opener;
+function allowed(k){return !!(k==="home"?CONFIG.services:CONFIG.groomPackages).length}
+function customImage(k){return CONFIG.images?.[k]?.startsWith("/api/photo/")}
+function customPicture(frame,k){
+ if(!customImage(k))return;
+ frame.querySelectorAll("source").forEach(el=>el.srcset=CONFIG.images[k]);
+ const img=frame.querySelector("img");img.removeAttribute("srcset");img.src=CONFIG.images[k];
 }
+function decorate(){
+ document.title=CONFIG.title[LANG];
+ document.querySelector(".session-brand").textContent=t("brandName");
+ document.querySelector(".salon-emblem").src=CONFIG.images.logo;
+ document.querySelector('link[rel=icon]').href=CONFIG.images.logo;
+ const c=CONFIG.colors;
+ let style=document.getElementById("studioColors");
+ if(!style){style=document.createElement("style");style.id="studioColors";document.head.append(style)}
+ style.textContent=":root{--gold:"+c.gold+";--bg:"+c.bg+"} .btn-gold,.session-modes .btn-gold{background:"+c.button+"!important} [hidden]{display:none!important}"+(c.bg!=="#201b19"?"body,.site-header,.session-copy,.compact-panel,.site-footer,.modal-panel{background:"+c.bg+"!important}":"");
+ for(const id of ["services","haircuts","contact","booking-faq"]){
+ const hide=!CONFIG.visible[id]||(id==="haircuts"&&!CONFIG.haircuts.length)||(id==="booking-faq"&&!CONFIG.faq.length)||(id==="services"&&!allowed("home"));
+ document.getElementById(id).hidden=hide;
+ document.querySelectorAll('a[href="#'+id+'"]').forEach(el=>el.hidden=hide)
+ }
+ document.querySelectorAll("[data-open-booking]").forEach(b=>b.hidden=b.dataset.bookingType?!allowed(b.dataset.bookingType):!allowed("home")&&!allowed("groom"));
+ document.querySelectorAll("[data-book-cut]").forEach(b=>b.hidden=!allowed("home"));
+ if(!allowed("home")&&!allowed("groom"))document.querySelector(".session-copy h1").textContent=LANG==="ar"?"الحجز متوقف مؤقتًا":"Bookings paused";
+ if(isPreview&&!document.getElementById("previewTag")){
+ const tag=document.createElement("div");tag.id="previewTag";tag.textContent="معاينة خاصة · لم تُنشر";tag.style.cssText="position:fixed;bottom:65px;left:10px;background:#ffe3ae;color:#291b13;padding:6px 12px;z-index:99999;pointer-events:none";document.body.append(tag);
+ }
+}
+async function loadCatalog(){
+ let site;
+ if(isPreview){
+ site=await new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error("preview expired")),8000);
+ function receive(e){if(e.origin===location.origin&&e.source===opener&&e.data?.studio){clearTimeout(timer);removeEventListener("message",receive);resolve(e.data.studio)}}
+ addEventListener("message",receive);opener.postMessage("preview-ready",location.origin)
+ });
+ }else{
+ const r=await fetch("/api/site",{cache:"no-store"});
+ if(!r.ok)throw Error("unavailable");site=await r.json()
+ }
+ Object.assign(CONFIG,site);
+ for(const l of ["ar","en"])Object.assign(I18N[l],site.words[l]);
+ CONFIG.services=site.catalog.filter(x=>x.kind==="home");
+ CONFIG.groomPackages=site.catalog.filter(x=>x.kind==="groom");
+ customPicture(document.getElementById("bookingPhoto").closest("picture"),hero.dataset.mode);
+}
+
 CONFIG.services = [];
 CONFIG.groomPackages = [];
 let catalogLoaded = false;
