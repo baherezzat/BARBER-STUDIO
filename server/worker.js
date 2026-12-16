@@ -35,7 +35,7 @@ async function readSmallJson(request) {
   } catch { return null; }
   finally { reader.releaseLock(); }
 }
-const categories = ["hair","beard","skin","haircare","home"];
+const categories = ["hair","beard","skin","haircare","home","nails"];
 const clientID = "288684995316-nnq13blo29o2bur5i4tkgins8tqcmtlc.apps.googleusercontent.com";
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 const sessionName = "__Host-gr-session";
@@ -65,8 +65,14 @@ function loginScreen() {
   });
 }
 async function catalog(db,admin) {
-  const filter = admin ? "" : " WHERE enabled=1";
-  const {results} = await db.prepare("SELECT item,version,enabled FROM catalog"+filter+" ORDER BY rowid").all();
+  const active = admin ? "" : " AND enabled=1";
+  const {results} = await db.prepare(`
+    SELECT item, version, enabled
+    FROM catalog
+    WHERE COALESCE(json_extract(item, '$.archived'), 0) = 0${active}
+    ORDER BY json_extract(item, '$.sortOrder') IS NULL,
+             json_extract(item, '$.sortOrder'), rowid
+  `).all();
   return json(results.map(row=>({...JSON.parse(row.item),version:row.version,enabled:!!row.enabled})));
 }
 async function save(request,db) {
@@ -80,6 +86,7 @@ async function save(request,db) {
   const existing=form.id && await db.prepare("SELECT item FROM catalog WHERE id=?").bind(form.id).first();
   if(form.id && !existing) return json({},404);
   const item=existing ? JSON.parse(existing.item) : {id:crypto.randomUUID(),kind:form.kind,home:form.kind==="home",itemsAr:[],itemsEn:[],descAr:"",descEn:"",img:form.kind==="home"?"assets/images/editorial/house-call.webp":"assets/images/editorial/groom.webp"};
+  if(item.archived) return json({},404);
   if(item.kind!==form.kind) return json({},400);
   Object.assign(item,{nameAr:form.nameAr.trim(),nameEn:form.nameEn.trim(),duration:form.duration,price:form.price,cat:form.cat});
   const result=existing ? await db.prepare("UPDATE catalog SET item=?,enabled=?,version=version+1 WHERE id=? AND version=?").bind(JSON.stringify(item),Number(form.enabled),item.id,form.version).run()

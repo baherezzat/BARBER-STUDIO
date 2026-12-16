@@ -41,7 +41,7 @@ const I18N = {
     slogan:"أناقتك تبدأ من هنا... أينما كنت.", footerNote:"جميع الحقوق محفوظة",
     filterAll:"جميع الخدمات", filterHair:"قصات الشعر", filterBeard:"الذقن",
     filterSkin:"العناية بالبشرة", filterHaircare:"العناية بالشعر",
-    filterHome:"الزيارات المنزلية", filterGroom:"باقات العريس",
+    filterHome:"الزيارات المنزلية", filterGroom:"باقات العريس", filterNails:"العناية بالأظافر",
     addToBooking:"أضف للحجز", added:"تمت الإضافة ✓", minAbbrev:"دقيقة",
     duration:"المدة", price:"السعر",
     bookThisCut:"احجز القصة في البيت", requestedCut:"القصّة المطلوبة", decideDuringVisit:"هختار وقت الزيارة",
@@ -111,7 +111,7 @@ const I18N = {
     slogan:"Your elegance starts here... wherever you are.", footerNote:"All rights reserved",
     filterAll:"All Services", filterHair:"Haircuts", filterBeard:"Beard",
     filterSkin:"Skin Care", filterHaircare:"Hair Care",
-    filterHome:"Home Visits", filterGroom:"Groom Packages",
+    filterHome:"Home Visits", filterGroom:"Groom Packages", filterNails:"Nail Care",
     addToBooking:"Add to Booking", added:"Added ✓", minAbbrev:"min",
     duration:"Duration", price:"Price",
     bookThisCut:"Book this cut at home", requestedCut:"Requested haircut", decideDuringVisit:"Choose during the visit",
@@ -223,12 +223,15 @@ function calcTotals() {
 const CATEGORIES = [
   { key:"all", i18n:"filterAll" }, { key:"hair", i18n:"filterHair" },
   { key:"beard", i18n:"filterBeard" }, { key:"skin", i18n:"filterSkin" },
-  { key:"haircare", i18n:"filterHaircare" }, { key:"home", i18n:"filterHome" }
+  { key:"haircare", i18n:"filterHaircare" }, { key:"nails", i18n:"filterNails" },
+  { key:"home", i18n:"filterHome" }
 ];
 let activeFilter = "all";
 
 function renderFilters() {
-  document.getElementById("serviceFilters").innerHTML = CATEGORIES.map(c =>
+  const available = new Set(["all", ...CONFIG.services.map(service => service.cat)]);
+  if (!available.has(activeFilter)) activeFilter = "all";
+  document.getElementById("serviceFilters").innerHTML = CATEGORIES.filter(c => available.has(c.key)).map(c =>
     `<button class="filter-chip ${c.key===activeFilter?"active":""}" data-filter="${c.key}" role="tab" aria-selected="${c.key===activeFilter}">${t(c.i18n)}</button>`
   ).join("");
 }

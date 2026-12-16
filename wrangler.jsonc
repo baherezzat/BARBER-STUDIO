@@ -16,6 +16,7 @@
   "d1_databases": [
     {
       "binding": "DB",
+      "migrations_dir": "server/migrations",
       "database_name": "gentle-room-db",
       "database_id": "78482867-fe0e-47dc-8b39-cd2da8af33ef"
     }

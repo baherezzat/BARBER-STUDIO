@@ -6,11 +6,16 @@
 <script defer src="/assets/owner-app/install.js"></script>
 <title>إدارة الخدمات · Gentle Room</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#211a17;color:#fff4df;font:17px/1.6 system-ui}main{max-width:700px;margin:auto;padding:24px 18px}header{display:flex;align-items:center;gap:14px;border-bottom:1px solid #79634c;padding-bottom:14px}header img{height:52px}small{color:#e5c693}h1{margin:0;font-size:25px}label{display:block;margin:12px 0}select,input,button{font:inherit;padding:10px;border-radius:6px}select,input:not([type=checkbox]){width:100%;background:#322821;color:white;border:1px solid #88755f}button{background:#eed2a6;color:#251a11;border:0;cursor:pointer}button:disabled{opacity:.6}form{border-top:1px solid #79634c;margin-top:18px}output{display:block;margin:12px 0;color:#eed2a6}</style>
+<style>.service-preview{display:flex;align-items:center;gap:16px;margin:16px 0;padding:12px;background:#322821;border:1px solid #79634c;border-radius:8px}.service-preview[hidden]{display:none}.service-preview img{width:clamp(84px,24vw,152px);aspect-ratio:4/3;object-fit:cover;border-radius:5px}.service-preview figcaption{min-width:0;overflow-wrap:anywhere}.service-preview p{margin:4px 0 0;color:#e5c693;font-size:.9rem}</style>
 <main><header><img src="/assets/icons/gentle-room.svg" alt=""><div><small>GENTLE ROOM</small><h1>إدارة الخدمات والأسعار</h1></div></header><form method="post" action="/admin/logout"><button>تسجيل الخروج</button></form>
 <label>نوع الحجز<select id="kind"><option value="home">زيارة منزلية</option><option value="groom">تجهيز العريس</option></select></label>
 <label>الخدمة أو الباقة<select id="selection"></select></label>
+<figure class="service-preview" id="service-preview" hidden>
+  <img id="service-photo" alt="" decoding="async">
+  <figcaption><strong id="service-title"></strong><p id="service-description"></p></figcaption>
+</figure>
 <form id="editor" hidden><label>الاسم بالعربي<input name="nameAr" maxlength="120" required></label><label>الاسم بالإنجليزي<input dir="ltr" name="nameEn" maxlength="120" required></label>
-<label id="category">القسم<select name="cat"><option value="hair">الشعر</option><option value="beard">الذقن</option><option value="haircare">عناية بالشعر</option><option value="skin">البشرة</option><option value="home">باقات منزلية</option></select></label>
+<label id="category">القسم<select name="cat"><option value="hair">الشعر</option><option value="beard">الذقن</option><option value="haircare">عناية بالشعر</option><option value="skin">البشرة</option><option value="nails">العناية بالأظافر</option><option value="home">باقات منزلية</option></select></label>
 <label>السعر بالجنيه<input type="number" name="price" required min="0" max="1000000"></label><label>المدة بالدقائق<input type="number" name="duration" required min="1" max="1440"></label>
 <label><input type="checkbox" name="enabled"> متاحة للحجز</label><button>حفظ</button></form><output role="status" id="notice"></output><details id="install-help" hidden style="margin-top:1.25rem"><summary style="cursor:pointer;color:#efcc90">تثبيت تطبيق Gentle Room</summary><p id="install-guide"></p><button id="install-action" type="button" hidden>تثبيت التطبيق</button></details></main>
 <script nonce="SCRIPT_NONCE">
@@ -21,6 +26,13 @@ function edit(){
  const row=rows.find(r=>r.id===select.value);
  for(const field of ['nameAr','nameEn','price','duration']) f[field].value=row?.[field]??'';
  f.cat.value=row?.cat||'home'; f.enabled.checked=row?.enabled??true;
+ const showPhoto = row?.kind === 'home' && /^assets\/images\/[a-z0-9/_-]+\.(?:webp|jpg)$/i.test(row.img);
+ by('service-preview').hidden = !showPhoto;
+ if (showPhoto) {
+   by('service-photo').src = '/' + row.img;
+   by('service-title').textContent = row.nameAr;
+   by('service-description').textContent = row.descAr || '';
+ }
  by('category').hidden=kind.value==='groom'; form.hidden=false;
 }
 function options(id){
