@@ -142,9 +142,11 @@ export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     
-    if(request.method==="GET"&&(path==="/api/site"||path==="/api/catalog")){
-      const result=published((await state(env.DB)).site);
-      return json(path==="/api/site"?result:result.catalog);
+    if(request.method==="GET"&&(path==="/api/site"||path==="/api/catalog"||path==="/api/version")){
+      const current=await state(env.DB);
+      const result=published(current.site);
+      if(path==="/api/version")return json({version:current.version});
+      return json(path==="/api/site"?{...result,_version:current.version}:result.catalog);
     }
     if(request.method==="GET"&&/^\/api\/photo\/[a-f0-9-]{36}$/.test(path)){
       const row=await env.DB.prepare("SELECT image FROM studio_images WHERE id=?").bind(path.split("/").pop()).first();
