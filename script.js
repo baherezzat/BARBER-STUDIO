@@ -961,7 +961,7 @@ document.getElementById("langToggle").addEventListener("click", () => {
 });
 
 /* ---------- init ---------- */
-const isPreview=location.search==="?studio-preview"&&!!window.opener;
+const isPreview=location.search==="?studio-preview"&&!!window.opener;\nlet loadedStudioVersion=null;
 function allowed(k){return !!(k==="home"?CONFIG.services:CONFIG.groomPackages).length}
 function customImage(k){return CONFIG.images?.[k]?.startsWith("/api/photo/")}
 function customPicture(frame,k){
