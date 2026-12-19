@@ -21,5 +21,15 @@
       "database_id": "78482867-fe0e-47dc-8b39-cd2da8af33ef"
     }
   ],
+  // Branch previews use their own database, never the customers' one.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "gentle-room-preview",
+        "database_id": "c7633080-7a2e-484a-8dda-0ab966bde8ab"
+      }
+    ]
+  },
   "main": "server/worker.js"
 }
