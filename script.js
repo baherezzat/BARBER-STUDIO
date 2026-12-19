@@ -66,6 +66,7 @@ const I18N = {
     summaryTime:"الوقت المطلوب", summaryDuration:"المدة المتوقعة", summarySubtotal:"تكلفة الخدمات",
     summaryTransport:"رسوم الانتقال", summaryDiscount:"الخصم", summaryTotal:"الإجمالي النهائي",
     transportConfirmNote:"تُؤكَّد رسوم هذه المنطقة من الصالون قبل تنفيذ الحجز.",
+    bookingNo:"رقم الحجز",
     sendWhatsApp:"إرسال طلب الحجز عبر واتساب",
     confirmNote:"الموعد يصبح مؤكدًا بعد تواصل الصالون معك. إرسال الطلب يفتح واتساب برسالة منظمة بكل التفاصيل.",
     groupNote:"للحجز الجماعي سيتواصل الصالون معك لترتيب التفاصيل وتأكيد السعر النهائي.",
@@ -135,6 +136,7 @@ const I18N = {
     summaryTime:"Requested Time", summaryDuration:"Expected Duration", summarySubtotal:"Services Cost",
     summaryTransport:"Transportation Fee", summaryDiscount:"Discount", summaryTotal:"Grand Total",
     transportConfirmNote:"This area's fee is confirmed by the salon before the booking is executed.",
+    bookingNo:"Booking number",
     sendWhatsApp:"Send Booking Request via WhatsApp",
     confirmNote:"The appointment is confirmed only after the salon contacts you. Sending opens WhatsApp with a fully detailed message.",
     groupNote:"For group bookings, the salon will contact you to arrange details and confirm the final price.",
@@ -417,6 +419,7 @@ function closeBooking() {
 function resetBooking() {
   Booking.step = 1; Booking.type = null; Booking.services = {}; Booking.cutNote = null;
   Booking.groomPackage = null; Booking.date = null; Booking.time = null;
+  Booking.ref = null; Booking.sentKey = null;
   Booking.customer = { name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"" };
 }
 
@@ -557,6 +560,7 @@ function renderBooking() {
     const calc = calcTotals();
     const typeLabel = { home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
     const rows = [
+      [t("bookingNo"), `<strong><bdi dir="ltr">${bookingRef()}</bdi></strong>`],
       [t("summaryType"), esc(typeLabel)],
       [t("summaryServices"), calc.items.length ? esc(calc.items.map(i=>`${i.name}${i.qty>1?` ×${i.qty}`:""}`).join("، ")) : "—"],
       [t("summaryDate"), Booking.date ? esc(formatDate(Booking.date)) : "—"],
@@ -673,6 +677,20 @@ function canProceed() {
   return true;
 }
 
+/* ---- Booking number: 2 letters + 3 digits ----
+   Letters come first so the number is not reordered inside Arabic text.
+   Resending the same request keeps its number; a changed request gets a new one. */
+const bookingKey = () => JSON.stringify([Booking.type, Booking.services, Booking.groomPackage, Booking.date, Booking.time, Booking.customer, Booking.cutNote]);
+function bookingRef() {
+  if (!Booking.ref || (Booking.sentKey && Booking.sentKey !== bookingKey())) {
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I or O: they look like 1 and 0
+    const [a, b, n] = crypto.getRandomValues(new Uint32Array(3));
+    Booking.ref = letters[a % 24] + letters[b % 24] + (100 + n % 900);
+    Booking.sentKey = null;
+  }
+  return Booking.ref;
+}
+
 /* ---- WhatsApp send ---- */
 function buildWaMessage() {
   const calc = calcTotals();
@@ -683,6 +701,7 @@ function buildWaMessage() {
   const regionLabel = regionFee ? (LANG==="ar"?regionFee.noteAr:regionFee.noteEn) : (c.gov || "—");
   const lines = [
     t("waIntro"), "",
+    `${t("bookingNo")}: ${bookingRef()}`,
     `${t("waType")}: ${typeLabel}`,
     `${t("waName")}: ${c.name}`,
     `${t("waPhone")}: ${c.phone}`,
@@ -886,7 +905,10 @@ document.addEventListener("click", async (e) => {
         alert(LANG === "ar" ? "تم تحديث الخدمات. راجع اختيارك والإجمالي قبل الإرسال." : "The menu has changed. Review your selection and total before sending.");
         return;
       }
-      if(isPreview){alert(buildWaMessage());return} location.assign("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(buildWaMessage()));
+      if(isPreview){alert(buildWaMessage());return}
+      const message = buildWaMessage();
+      Booking.sentKey = bookingKey();
+      location.assign("https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(message));
     } catch {
       alert(LANG === "ar" ? "تعذّر التحقق من السعر. حاول مرة أخرى." : "Could not verify prices. Please retry.");
     } finally { button.disabled = false; }
