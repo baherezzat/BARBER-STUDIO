@@ -407,14 +407,45 @@ async function openBooking(opts = {}) {
   if (!Booking.calCursor) Booking.calCursor = cairoNow();
   modal.classList.add("open");
   modal.setAttribute("aria-hidden","false");
-  document.body.style.overflow = "hidden";
+  lockPage();
+  fitBooking();
   renderBooking();
 }
 function closeBooking() {
-  modal.classList.remove("open");
+  modal.classList.remove("open", "keyboard");
   modal.setAttribute("aria-hidden","true");
-  document.body.style.overflow = "";
+  unlockPage();
 }
+
+/* iOS ignores overflow:hidden on the body, so pin the page while booking. */
+let lockedAt = null;
+function lockPage() {
+  if (lockedAt !== null) return;
+  lockedAt = window.scrollY;
+  Object.assign(document.body.style, { overflow:"hidden", position:"fixed", top:`-${lockedAt}px`, width:"100%" });
+}
+function unlockPage() {
+  if (lockedAt === null) return;
+  Object.assign(document.body.style, { overflow:"", position:"", top:"", width:"" });
+  window.scrollTo({ top:lockedAt, behavior:"instant" });
+  lockedAt = null;
+}
+
+/* Keep the booking window inside the area left above the phone keyboard. */
+function fitBooking() {
+  const view = window.visualViewport;
+  if (!view || view.scale > 1.01 || !modal.classList.contains("open")) return;
+  Object.assign(modal.style, { top:`${view.offsetTop}px`, bottom:"auto", height:`${view.height}px` });
+  modal.classList.toggle("keyboard", view.height < document.documentElement.clientHeight * .75);
+}
+function showField(field) {
+  const body = document.getElementById("bkBody");
+  if (!field?.matches("input,select,textarea") || !body.contains(field)) return;
+  const f = field.getBoundingClientRect(), b = body.getBoundingClientRect();
+  if (f.top < b.top + 32 || f.bottom > b.bottom - 32) body.scrollTop += f.top - b.top - (b.height - f.height) / 2;
+}
+window.visualViewport?.addEventListener("resize", () => { fitBooking(); showField(document.activeElement); });
+window.visualViewport?.addEventListener("scroll", fitBooking);
 
 function resetBooking() {
   Booking.step = 1; Booking.type = null; Booking.services = {}; Booking.cutNote = null;
@@ -651,6 +682,13 @@ function renderSlots() {
 /* ---- validation & nav ---- */
 function setErr(msg) { const e = document.getElementById("bkErr"); if (e) e.textContent = msg; }
 
+function focusInvalid(id) {
+  const field = document.getElementById(id);
+  field.classList.add("invalid");
+  field.focus({ preventScroll:true });
+  showField(field);
+}
+
 function canProceed() {
   if (Booking.step === 1 && !Booking.type) { setErr(t("errServices")); return false; }
   if (Booking.step === 2) {
@@ -666,13 +704,13 @@ function canProceed() {
     document.querySelectorAll("[data-cust]").forEach(el => { c[el.dataset.cust] = el.value.trim(); });
     if (!Number.isInteger(Number(c.people)) || Number(c.people) < 1 || Number(c.people) > 20) {
       setErr(LANG === "ar" ? "اختار عدد الأشخاص من ١ إلى ٢٠." : "Choose between 1 and 20 people.");
-      document.getElementById("fPeople").focus();
+      focusInvalid("fPeople");
       return false;
     }
     c.people = Number(c.people);
-    if (!c.name || c.name.trim().length < 3) { setErr(t("errName")); document.getElementById("fName").classList.add("invalid"); return false; }
-    if (!/^01[0-9]{9}$/.test(c.phone.replace(/\s/g,""))) { setErr(t("errPhone")); document.getElementById("fPhone").classList.add("invalid"); return false; }
-    if (needsAddress() && (!c.gov || !c.region || !c.address)) { setErr(t("errAddress")); return false; }
+    if (!c.name || c.name.trim().length < 3) { setErr(t("errName")); focusInvalid("fName"); return false; }
+    if (!/^01[0-9]{9}$/.test(c.phone.replace(/\s/g,""))) { setErr(t("errPhone")); focusInvalid("fPhone"); return false; }
+    if (needsAddress() && (!c.gov || !c.region || !c.address)) { setErr(t("errAddress")); focusInvalid(!c.gov ? "fGov" : !c.region ? "fRegion" : "fAddress"); return false; }
   }
   return true;
 }

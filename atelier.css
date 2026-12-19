@@ -108,8 +108,22 @@ html[dir="rtl"] .session-copy{direction:rtl}
 .bk-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .bk-foot{background:#261e1a;border-top:1px solid #907b65;box-shadow:0 -4px 16px #0003;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
 .bk-foot [data-bk-next],.bk-foot [data-bk-send]{min-height:48px;min-width:45%;background:#f0d5a8;color:#271b14;font-weight:800}
-@media(max-width:768px){.modal-panel{height:100dvh;max-height:100dvh}.bk-foot{padding-inline:1rem}}
-@media(max-height:450px){.modal-head,.bk-steps,.bk-foot{padding-block:.3rem}.modal-panel{height:100dvh;max-height:100dvh}}
+@media(max-width:768px){
+  .modal-panel{height:100%;max-height:100%}
+  .modal-backdrop{position:fixed;background:#281e1c;backdrop-filter:none}
+  .bk-foot{padding-inline:1rem}
+  .bk-field{margin-bottom:.8rem}
+  .bk-grid2{gap:0}
+}
+/* iOS zooms the page into any field whose text is smaller than 16px. */
+@media(max-width:768px),(pointer:coarse){.bk-field input,.bk-field select,.bk-field textarea{font-size:16px}}
+@media(max-height:450px){.modal-head,.bk-steps,.bk-foot{padding-block:.3rem}.modal-panel{height:100%;max-height:100%}}
+.modal.keyboard .bk-steps{display:none}
+.modal.keyboard .modal-head,.modal.keyboard .bk-foot{padding-block:.4rem}
+.bk-field :is(input,select,textarea).invalid{border-color:#e74c3c}
+/* Errors stay visible just above the buttons. */
+.bk-error{position:sticky;bottom:0}
+.bk-error:not(:empty){padding:.6rem .8rem;border:1px solid #e74c3c;border-radius:var(--radius);background:#3a1f1b;color:#ffc9c0}
 
 .compact-panel > summary {
   position: relative;
