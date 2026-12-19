@@ -69,7 +69,6 @@ const I18N = {
     bookingNo:"رقم الحجز",
     errAddressOnly:"برجاء كتابة العنوان بالتفصيل",
     transportSalonNote:"رسوم الانتقال يؤكدها الصالون معك قبل تنفيذ الحجز.",
-    savedNote:"بنحفظ بياناتك على جهازك بس، عشان ما تكتبهاش تاني في الحجز الجاي.",
     sendWhatsApp:"إرسال طلب الحجز عبر واتساب",
     confirmNote:"الموعد يصبح مؤكدًا بعد تواصل الصالون معك. إرسال الطلب يفتح واتساب برسالة منظمة بكل التفاصيل.",
     groupNote:"للحجز الجماعي سيتواصل الصالون معك لترتيب التفاصيل وتأكيد السعر النهائي.",
@@ -142,7 +141,6 @@ const I18N = {
     bookingNo:"Booking number",
     errAddressOnly:"Please enter your detailed address",
     transportSalonNote:"The salon confirms the transportation fee with you before the visit.",
-    savedNote:"Your details are saved on this device only, so you won't retype them next time.",
     sendWhatsApp:"Send Booking Request via WhatsApp",
     confirmNote:"The appointment is confirmed only after the salon contacts you. Sending opens WhatsApp with a fully detailed message.",
     groupNote:"For group bookings, the salon will contact you to arrange details and confirm the final price.",
@@ -592,7 +590,6 @@ function renderBooking() {
       ${addrBlock}
       <div class="bk-field"><label>${t("notes")}</label>
         <textarea id="fNotes" data-cust="notes" rows="3" placeholder="${t("notesPh")}">${esc(c.notes)}</textarea></div>
-      <p class="bk-hint">${t("savedNote")}</p>
       ${err}`;
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
       <button class="btn btn-gold" data-bk-next>${t("next")}</button>`;
