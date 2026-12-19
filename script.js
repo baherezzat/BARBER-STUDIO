@@ -67,6 +67,7 @@ const I18N = {
     summaryTransport:"رسوم الانتقال", summaryDiscount:"الخصم", summaryTotal:"الإجمالي النهائي",
     transportConfirmNote:"تُؤكَّد رسوم هذه المنطقة من الصالون قبل تنفيذ الحجز.",
     bookingNo:"رقم الحجز",
+    savedNote:"بنحفظ بياناتك على جهازك بس، عشان ما تكتبهاش تاني في الحجز الجاي.",
     sendWhatsApp:"إرسال طلب الحجز عبر واتساب",
     confirmNote:"الموعد يصبح مؤكدًا بعد تواصل الصالون معك. إرسال الطلب يفتح واتساب برسالة منظمة بكل التفاصيل.",
     groupNote:"للحجز الجماعي سيتواصل الصالون معك لترتيب التفاصيل وتأكيد السعر النهائي.",
@@ -137,6 +138,7 @@ const I18N = {
     summaryTransport:"Transportation Fee", summaryDiscount:"Discount", summaryTotal:"Grand Total",
     transportConfirmNote:"This area's fee is confirmed by the salon before the booking is executed.",
     bookingNo:"Booking number",
+    savedNote:"Your details are saved on this device only, so you won't retype them next time.",
     sendWhatsApp:"Send Booking Request via WhatsApp",
     confirmNote:"The appointment is confirmed only after the salon contacts you. Sending opens WhatsApp with a fully detailed message.",
     groupNote:"For group bookings, the salon will contact you to arrange details and confirm the final price.",
@@ -161,6 +163,24 @@ document.addEventListener("error", event => {
 }, true);
 const t = (key) => (I18N[LANG] && I18N[LANG][key] !== undefined ? I18N[LANG][key] : key);
 
+/* Customer details stay in this browser only, so returning customers don't retype them. */
+const CUSTOMER_KEY = "tg-customer";
+const SAVED_FIELDS = ["name", "phone", "whatsapp", "gov", "region", "address"];
+function savedCustomer() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {};
+    return Object.fromEntries(SAVED_FIELDS.filter(k => typeof saved[k] === "string" && saved[k]).map(k => [k, saved[k]]));
+  } catch { return {}; }
+}
+const newCustomer = () => ({ name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"", ...savedCustomer() });
+function saveCustomer() {
+  if (isPreview) return;
+  const c = Booking.customer;
+  const data = Object.fromEntries(SAVED_FIELDS.map(k => [k, c[k]]));
+  if (data.whatsapp === data.phone) data.whatsapp = ""; // follows the phone number
+  try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(data)); } catch {}
+}
+
 const Booking = {
   step: 1,
   type: null,          // home | groom
@@ -168,7 +188,7 @@ const Booking = {
   groomPackage: null,
   date: null,        // Date object
   time: null,
-  customer: { name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"" },
+  customer: newCustomer(),
   calCursor: null    // Date for calendar view
 };
 
@@ -451,7 +471,7 @@ function resetBooking() {
   Booking.step = 1; Booking.type = null; Booking.services = {}; Booking.cutNote = null;
   Booking.groomPackage = null; Booking.date = null; Booking.time = null;
   Booking.ref = null; Booking.sentKey = null;
-  Booking.customer = { name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"" };
+  Booking.customer = newCustomer();
 }
 
 function renderStepsBar() {
@@ -581,6 +601,7 @@ function renderBooking() {
       ${addrBlock}
       <div class="bk-field"><label>${t("notes")}</label>
         <textarea id="fNotes" data-cust="notes" rows="3" placeholder="${t("notesPh")}">${esc(c.notes)}</textarea></div>
+      <p class="bk-hint">${t("savedNote")}</p>
       ${err}`;
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
       <button class="btn btn-gold" data-bk-next>${t("next")}</button>`;
@@ -711,6 +732,7 @@ function canProceed() {
     if (!c.name || c.name.trim().length < 3) { setErr(t("errName")); focusInvalid("fName"); return false; }
     if (!/^01[0-9]{9}$/.test(c.phone.replace(/\s/g,""))) { setErr(t("errPhone")); focusInvalid("fPhone"); return false; }
     if (needsAddress() && (!c.gov || !c.region || !c.address)) { setErr(t("errAddress")); focusInvalid(!c.gov ? "fGov" : !c.region ? "fRegion" : "fAddress"); return false; }
+    saveCustomer();
   }
   return true;
 }
