@@ -67,6 +67,8 @@ const I18N = {
     summaryTransport:"رسوم الانتقال", summaryDiscount:"الخصم", summaryTotal:"الإجمالي النهائي",
     transportConfirmNote:"تُؤكَّد رسوم هذه المنطقة من الصالون قبل تنفيذ الحجز.",
     bookingNo:"رقم الحجز",
+    errAddressOnly:"برجاء كتابة العنوان بالتفصيل",
+    transportSalonNote:"رسوم الانتقال يؤكدها الصالون معك قبل تنفيذ الحجز.",
     savedNote:"بنحفظ بياناتك على جهازك بس، عشان ما تكتبهاش تاني في الحجز الجاي.",
     sendWhatsApp:"إرسال طلب الحجز عبر واتساب",
     confirmNote:"الموعد يصبح مؤكدًا بعد تواصل الصالون معك. إرسال الطلب يفتح واتساب برسالة منظمة بكل التفاصيل.",
@@ -138,6 +140,8 @@ const I18N = {
     summaryTransport:"Transportation Fee", summaryDiscount:"Discount", summaryTotal:"Grand Total",
     transportConfirmNote:"This area's fee is confirmed by the salon before the booking is executed.",
     bookingNo:"Booking number",
+    errAddressOnly:"Please enter your detailed address",
+    transportSalonNote:"The salon confirms the transportation fee with you before the visit.",
     savedNote:"Your details are saved on this device only, so you won't retype them next time.",
     sendWhatsApp:"Send Booking Request via WhatsApp",
     confirmNote:"The appointment is confirmed only after the salon contacts you. Sending opens WhatsApp with a fully detailed message.",
@@ -165,14 +169,14 @@ const t = (key) => (I18N[LANG] && I18N[LANG][key] !== undefined ? I18N[LANG][key
 
 /* Customer details stay in this browser only, so returning customers don't retype them. */
 const CUSTOMER_KEY = "tg-customer";
-const SAVED_FIELDS = ["name", "phone", "whatsapp", "gov", "region", "address"];
+const SAVED_FIELDS = ["name", "phone", "whatsapp", "address"];
 function savedCustomer() {
   try {
     const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {};
     return Object.fromEntries(SAVED_FIELDS.filter(k => typeof saved[k] === "string" && saved[k]).map(k => [k, saved[k]]));
   } catch { return {}; }
 }
-const newCustomer = () => ({ name:"", phone:"", whatsapp:"", gov:"", region:"", address:"", people:1, notes:"", ...savedCustomer() });
+const newCustomer = () => ({ name:"", phone:"", whatsapp:"", address:"", people:1, notes:"", ...savedCustomer() });
 function saveCustomer() {
   if (isPreview) return;
   const c = Booking.customer;
@@ -229,16 +233,15 @@ function calcTotals() {
     minutes += p.duration;
     items.push({ name: (LANG==="ar" ? p.nameAr : p.nameEn) + (people > 1 ? ` ×${people}` : ""), price: p.price * people });
   }
-  let transport = 0, transportNote = null, transportConfirm = false;
-  if (isHomeBased() && Booking.type !== "groom") {
-    // groom includes visit already
-  }
-  if (isHomeBased() && Booking.customer.region) {
-    const fee = CONFIG.transportFees.find(f => f.key === Booking.customer.region);
-    if (fee) { transport = fee.fee; transportConfirm = fee.confirm; transportNote = LANG==="ar" ? fee.noteAr : fee.noteEn; }
+  /* Customers don't pick an area: a single configured area sets the fee, otherwise the salon confirms it. */
+  let transport = 0, transportConfirm = false;
+  if (isHomeBased()) {
+    const only = CONFIG.transportFees.length === 1 ? CONFIG.transportFees[0] : null;
+    transport = only ? only.fee : 0;
+    transportConfirm = only ? only.confirm : true;
   }
   const total = subtotal + transport;
-  return { items, subtotal, minutes, transport, transportNote, transportConfirm, total };
+  return { items, subtotal, minutes, transport, transportConfirm, total };
 }
 
 /* ---------------- RENDER: SERVICES ---------------- */
@@ -571,20 +574,8 @@ function renderBooking() {
   if (Booking.step === 4) {
     const c = Booking.customer;
     const addrBlock = needsAddress() ? `
-      <div class="bk-grid2">
-        <div class="bk-field"><label>${t("governorate")}</label>
-          <select id="fGov" data-cust="gov">
-            <option value="">—</option>
-            ${(CONFIG.gov||["الجيزة","القاهرة","القليوبية","الإسكندرية","السادس من أكتوبر","الشيخ زايد","أخرى"]).map(g=>`<option ${c.gov===g?"selected":""}>${g}</option>`).join("")}
-          </select></div>
-        <div class="bk-field"><label>${t("region")}</label>
-          <select id="fRegion" data-cust="region">
-            <option value="">—</option>
-            ${CONFIG.transportFees.map(f=>`<option value="${f.key}" ${c.region===f.key?"selected":""}>${esc(LANG==="ar"?f.noteAr:f.noteEn)}</option>`).join("")}
-          </select></div>
-      </div>
-      <div class="bk-field"><label>${t("addressDetail")}</label>
-        <input id="fAddress" data-cust="address" value="${esc(c.address)}" placeholder="${LANG==="ar"?"اسم الشارع ورقم العقار والدور...":"Street, building no., floor..."}"></div>` : "";
+      <div class="bk-field"><label>${t("addressDetail")} *</label>
+        <input id="fAddress" data-cust="address" value="${esc(c.address)}" placeholder="${LANG==="ar"?"المنطقة والشارع ورقم العقار والدور...":"Area, street, building no., floor..."}"></div>` : "";
     body.innerHTML = `
       <div class="bk-grid2">
         <div class="bk-field"><label>${t("fullName")} *</label>
@@ -625,7 +616,7 @@ function renderBooking() {
     if (isHomeBased()) rows.push([t("summaryTransport"), calc.transport ? money(calc.transport) : (calc.transportConfirm ? "—" : "0")]);
     rows.push([`<strong>${t("summaryTotal")}</strong>`, `<strong>${money(calc.total)}</strong>`]);
     body.innerHTML = `<div class="summary"><table>${rows.map(r=>`<tr class="${r[0].includes(t("summaryTotal"))?"total":""}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></div>
-      ${calc.transportConfirm ? `<p class="bk-hint">◆ ${t("transportConfirmNote")}</p>` : ""}
+      ${calc.transportConfirm ? `<p class="bk-hint">◆ ${t("transportSalonNote")}</p>` : ""}
       <p class="bk-hint">${Booking.type==="group" ? t("groupNote") : t("confirmNote")}</p>`;
     foot.innerHTML = `<button class="btn btn-outline" data-bk-back>${t("back")}</button>
       <button class="btn btn-gold" data-bk-send>${t("sendWhatsApp")}</button>`;
@@ -731,7 +722,7 @@ function canProceed() {
     c.people = Number(c.people);
     if (!c.name || c.name.trim().length < 3) { setErr(t("errName")); focusInvalid("fName"); return false; }
     if (!/^01[0-9]{9}$/.test(c.phone.replace(/\s/g,""))) { setErr(t("errPhone")); focusInvalid("fPhone"); return false; }
-    if (needsAddress() && (!c.gov || !c.region || !c.address)) { setErr(t("errAddress")); focusInvalid(!c.gov ? "fGov" : !c.region ? "fRegion" : "fAddress"); return false; }
+    if (needsAddress() && !c.address) { setErr(t("errAddressOnly")); focusInvalid("fAddress"); return false; }
     saveCustomer();
   }
   return true;
@@ -757,8 +748,6 @@ function buildWaMessage() {
   const c = Booking.customer;
   const typeLabel = { home:t("typeHome"), groom:t("typeGroom"), group:t("typeGroup") }[Booking.type];
   const svcNames = calc.items.map(i=>`${i.name}${i.qty>1?` x${i.qty}`:""}`).join("، ");
-  const regionFee = CONFIG.transportFees.find(f=>f.key===c.region);
-  const regionLabel = regionFee ? (LANG==="ar"?regionFee.noteAr:regionFee.noteEn) : (c.gov || "—");
   const lines = [
     t("waIntro"), "",
     `${t("bookingNo")}: ${bookingRef()}`,
@@ -770,11 +759,10 @@ function buildWaMessage() {
     `${t("waTime")}: ${Booking.time}`
   ];
   if (needsAddress()) {
-    lines.push(`${t("waArea")}: ${c.gov} — ${regionLabel}`);
     lines.push(`${t("waAddress")}: ${c.address}`);
   }
   lines.push(`${t("waPeople")}: ${c.people}`);
-  lines.push(`${t("waTotal")}: ${calc.total} ${t("egp")}${calc.transportConfirm ? " (" + t("transportConfirmNote") + ")" : ""}`);
+  lines.push(`${t("waTotal")}: ${calc.total} ${t("egp")}${calc.transportConfirm ? " (" + t("transportSalonNote") + ")" : ""}`);
   if (c.notes) lines.push(`${t("waNotes")}: ${c.notes}`);
   if (Booking.cutNote) {
     const cut = CONFIG.haircuts.find(h=>h.slug===Booking.cutNote);
@@ -955,9 +943,6 @@ document.addEventListener("click", async (e) => {
       if(!removed&&!stillAvailable()){
         Booking.step=3;Booking.time=null;Booking.date=null;renderBooking();
         setErr(LANG==="ar"?"الموعد لم يعد متاحًا. اختار موعدًا آخر.":"Please choose another time.");return;
-      }
-      if(!removed&&!CONFIG.transportFees.some(f=>f.key===Booking.customer.region)){
-        Booking.step=4;Booking.customer.region="";renderBooking();setErr(t("errAddress"));return;
       }
       if (removed || previous !== buildWaMessage()) {
         if (removed) Booking.step = 2;
