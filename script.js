@@ -465,7 +465,7 @@ function renderBooking() {
         const name = LANG==="ar" ? p.nameAr : p.nameEn;
         return `<div class="bk-svc">
           <img src="${esc(p.img)}" alt="${esc(name)}" data-fallback>
-          <div class="bk-svc-info"><strong>${esc(name)}</strong><small>${money(p.price)} ${t("perPerson")}</small></div>
+          <div class="bk-svc-info"><strong>${esc(name)}</strong><small>${money(p.price)} ${t("perPerson")} · ${esc(p.duration)} ${t("minAbbrev")}</small>${[LANG==="ar" ? p.descAr : p.descEn, (LANG==="ar" ? p.itemsAr : p.itemsEn).join(" · ")].filter(Boolean).map(v => `<small style="display:block">${esc(v)}</small>`).join("")}</div>
           <label style="display:flex;align-items:center;gap:.4rem;font-size:.85rem">
             <input type="radio" name="groompkg" value="${esc(p.id)}" ${Booking.groomPackage===p.id?"checked":""}> ${esc(t("groomBook"))}
           </label>
@@ -953,6 +953,7 @@ function applyI18n() {
   renderContact();
   renderFaq();
   if (modal.classList.contains("open")) renderBooking();
+  renderedStudioVersion = loadedStudioVersion;
 }
 document.getElementById("langToggle").addEventListener("click", () => {
   LANG = LANG === "ar" ? "en" : "ar";
@@ -962,7 +963,7 @@ document.getElementById("langToggle").addEventListener("click", () => {
 
 /* ---------- init ---------- */
 const isPreview=location.search==="?studio-preview"&&!!window.opener;
-let loadedStudioVersion=null;
+let loadedStudioVersion=null, renderedStudioVersion=null;
 function allowed(k){return !!(k==="home"?CONFIG.services:CONFIG.groomPackages).length}
 function customImage(k){return CONFIG.images?.[k]?.startsWith("/api/photo/")}
 function customPicture(frame,k){
@@ -1004,6 +1005,7 @@ async function loadCatalog(){
  if(!r.ok)throw Error("unavailable");site=await r.json()
  }
  Object.assign(CONFIG,site);
+ loadedStudioVersion=site._version??null;
  for(const l of ["ar","en"])Object.assign(I18N[l],site.words[l]);
  CONFIG.services=site.catalog.filter(x=>x.kind==="home");
  CONFIG.groomPackages=site.catalog.filter(x=>x.kind==="groom");
@@ -1028,6 +1030,27 @@ async function initializeCatalog() {
 }
 applyI18n();
 initializeCatalog();
+
+/* Pick up newly published versions without a reload. Never redraws an open booking. */
+let refreshing = false;
+async function refreshCatalog() {
+  if (isPreview || document.hidden || refreshing || !catalogLoaded || modal.classList.contains("open")) return;
+  refreshing = true;
+  try {
+    const response = await fetch("/api/version", { cache: "no-store" });
+    if (!response.ok || (await response.json()).version === renderedStudioVersion) return;
+    await loadCatalog();
+    if (modal.classList.contains("open")) return;
+    for (const id of Object.keys(Booking.services)) if (!getService(id)) delete Booking.services[id];
+    if (Booking.groomPackage && !getGroom(Booking.groomPackage)) Booking.groomPackage = null;
+    applyI18n();
+  } catch { /* keep the current content and try again later */ }
+  finally { refreshing = false; }
+}
+document.addEventListener("visibilitychange", refreshCatalog);
+window.addEventListener("focus", refreshCatalog);
+window.addEventListener("pageshow", event => { if (event.persisted) refreshCatalog(); });
+setInterval(refreshCatalog, 60000);
 
 function revealPanel(hash) {
   const panel = document.getElementById((hash || "").slice(1));
